@@ -57,9 +57,10 @@ async function search(kind, q, perPage = 1) {
   try {
     return await retry(async () => {
       const res = await fetch(`https://api.github.com/search/${kind}?q=${q}&per_page=${perPage}`, {
-        headers: { Authorization: `Bearer ${TOKEN}`, "User-Agent": "profile-stats-card", Accept: "application/vnd.github+json" },
+        headers: { Authorization: `Bearer ${process.env.PUBLIC_TOKEN || TOKEN}`, "User-Agent": "profile-stats-card", Accept: "application/vnd.github+json" },
       });
-      if (res.status === 403 || res.status === 429) {
+      const quota = res.headers.get("x-ratelimit-remaining") === "0" || res.headers.get("retry-after");
+      if ((res.status === 403 || res.status === 429) && quota) {
         // quota de recherche épuisé : on attend sa remise à zéro (60 s au plus), puis on réessaie
         const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000 - Date.now();
         const wait = Math.min(Math.max(Number(res.headers.get("retry-after")) * 1000 || reset || 0, 5000), 65000);

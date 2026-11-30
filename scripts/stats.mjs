@@ -15,15 +15,28 @@ const TOP = 20; // tous les langages détectés (la carte s'agrandit toute seule
 const OUTPUT = "assets/languages.svg";
 // -------------------
 
+const OWNER = process.env.GH_OWNER || "ThomasPixelsOf";
 const headers = {
-  Authorization: `Bearer ${TOKEN}`,
   Accept: "application/vnd.github+json",
   "X-GitHub-Api-Version": "2022-11-28",
   "User-Agent": "profile-language-stats",
 };
 
+// Le token (GH_STATS_TOKEN) est limité à ton compte : GitHub lui refuse les organisations (403).
+// Pour tout ce qui n'est pas à toi, on utilise PUBLIC_TOKEN (le jeton automatique du workflow), qui lit le public partout.
+const PUBLIC_TOKEN = process.env.PUBLIC_TOKEN || "";
+const isOwn = (url) => /api\.github\.com\/user\//i.test(url) || new RegExp("api\\.github\\.com/(users|repos)/" + OWNER + "(/|\\?|$)", "i").test(url);
+const authFor = (url) => {
+  const t = isOwn(url) ? TOKEN : PUBLIC_TOKEN;
+  return t ? { Authorization: "Bearer " + t } : {};
+};
+
 async function gh(url) {
-  const res = await fetch(url, { headers });
+  const res = await fetch(url, { headers: { ...headers, ...authFor(url) } });
+  if (!res.ok && !isOwn(url)) {
+    console.log(`::warning title=languages::ressource hors de ton compte illisible, ignorée : ${res.status} sur ${url}`);
+    return null;
+  }
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur ${url}`);
   return res.json();
 }
@@ -40,10 +53,14 @@ async function listRepos() {
     if (batch.length < 100) break;
   }
   for (const org of ORGS) {
-    for (let page = 1; ; page++) {
-      const batch = await gh(`https://api.github.com/orgs/${org}/repos?type=all&per_page=100&page=${page}`);
-      repos.push(...batch);
-      if (batch.length < 100) break;
+    try {
+      for (let page = 1; ; page++) {
+        const batch = (await gh(`https://api.github.com/orgs/${org}/repos?type=public&per_page=100&page=${page}`)) || [];
+        repos.push(...batch);
+        if (batch.length < 100) break;
+      }
+    } catch (e) {
+      console.log(`::warning title=languages::organisation ${org} illisible, ignorée : ${e.message}`);
     }
   }
   return [...new Map(repos.map((r) => [r.full_name, r])).values()];
@@ -65,7 +82,7 @@ const FAMILY = {
 };
 const SKIP_PATH = /(^|\/)(node_modules|dist|build|target|vendor|\.git)\/|\.min\./;
 for (const r of repos) {
-  const langs = await gh(`https://api.github.com/repos/${r.full_name}/languages`);
+  const langs = (await gh(`https://api.github.com/repos/${r.full_name}/languages`)) || {};
   let tree = null;
   if (langs.JavaScript || langs.TypeScript) {
     try {

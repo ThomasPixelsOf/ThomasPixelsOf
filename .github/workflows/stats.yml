@@ -34,11 +34,13 @@ jobs:
         run: node scripts/tech.mjs
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+          PUBLIC_TOKEN: ${{ github.token }}
 
       - name: Generate language card
         run: node scripts/stats.mjs
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+          PUBLIC_TOKEN: ${{ github.token }}
 
       # Cartes stats et streak : une erreur ici ne bloque pas le reste.
       - name: Generate stats card
@@ -47,6 +49,7 @@ jobs:
         run: node scripts/stats-card.mjs
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+          PUBLIC_TOKEN: ${{ github.token }}
 
       - name: Generate streak card
         id: streak_card
@@ -54,6 +57,7 @@ jobs:
         run: node scripts/streak.mjs
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+          PUBLIC_TOKEN: ${{ github.token }}
 
       # tech.mjs ne réécrit que le bloc entre TECH-START et TECH-END, et ne supprime jamais un badge
       # (tech-history.json garde tout). Le reste du README n'est jamais touché.

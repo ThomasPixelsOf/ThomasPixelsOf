@@ -197,18 +197,30 @@ const TOPIC_MAP = new Map(Object.keys(CATALOG).map((b) => [norm(b), b]));
 for (const [t, b] of Object.entries(TOPIC_ALIASES)) TOPIC_MAP.set(t, b);
 
 const headers = {
-  ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}),
   Accept: "application/vnd.github+json",
   "X-GitHub-Api-Version": "2022-11-28",
   "User-Agent": "profile-tech-stack",
 };
 
+// Le token (GH_STATS_TOKEN) est limité à ton compte : GitHub lui refuse les organisations (403).
+// Pour tout ce qui n'est pas à toi, on utilise PUBLIC_TOKEN (le jeton automatique du workflow), qui lit le public partout.
+const PUBLIC_TOKEN = process.env.PUBLIC_TOKEN || "";
+const isOwn = (url) => /api\.github\.com\/user\//i.test(url) || new RegExp("api\\.github\\.com/(users|repos)/" + OWNER + "(/|\\?|$)", "i").test(url);
+const authFor = (url) => {
+  const t = isOwn(url) ? TOKEN : PUBLIC_TOKEN;
+  return t ? { Authorization: "Bearer " + t } : {};
+};
+
 // Retourne null si la ressource n'existe pas (404) ou si le repo est vide (409).
 async function gh(url, { raw = false } = {}) {
   const res = await fetch(url, {
-    headers: raw ? { ...headers, Accept: "application/vnd.github.raw+json" } : headers,
+    headers: { ...headers, ...authFor(url), ...(raw ? { Accept: "application/vnd.github.raw+json" } : {}) },
   });
   if (res.status === 404 || res.status === 409) return null;
+  if (!res.ok && !isOwn(url)) {
+    console.log(`::warning title=tech::ressource hors de ton compte illisible, ignorée : ${res.status} sur ${url}`);
+    return null;
+  }
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur ${url}`);
   return raw ? res.text() : res.json();
 }
@@ -224,10 +236,14 @@ async function listRepos() {
     if (batch.length < 100) break;
   }
   for (const org of ORGS) {
-    for (let page = 1; ; page++) {
-      const batch = (await gh(`https://api.github.com/orgs/${org}/repos?type=all&per_page=100&page=${page}`)) || [];
-      repos.push(...batch);
-      if (batch.length < 100) break;
+    try {
+      for (let page = 1; ; page++) {
+        const batch = (await gh(`https://api.github.com/orgs/${org}/repos?type=public&per_page=100&page=${page}`)) || [];
+        repos.push(...batch);
+        if (batch.length < 100) break;
+      }
+    } catch (e) {
+      console.log(`::warning title=tech::organisation ${org} illisible, ignorée : ${e.message}`);
     }
   }
   return [...new Map(repos.map((r) => [r.full_name, r])).values()];
