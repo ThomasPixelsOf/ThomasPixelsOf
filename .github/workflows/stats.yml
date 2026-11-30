@@ -9,6 +9,8 @@ on:
     paths: # relance quand les scripts changent
       - tech.mjs
       - stats.mjs
+      - streak.mjs
+      - stats-card.mjs
       - .github/workflows/stats.yml
 
 permissions:
@@ -41,13 +43,26 @@ jobs:
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
 
+      # Cartes stats et streak : une erreur ici ne bloque pas le reste.
+      - name: Generate stats card
+        continue-on-error: true
+        run: node stats-card.mjs
+        env:
+          GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+
+      - name: Generate streak card
+        continue-on-error: true
+        run: node streak.mjs
+        env:
+          GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+
       # tech.mjs ne réécrit que le bloc entre TECH-START et TECH-END, et ne supprime jamais un badge
       # (tech-history.json garde tout). Le reste du README n'est jamais touché.
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md tech-history.json metrics.plugin.languages.svg
+          git add README.md tech-history.json metrics.plugin.languages.svg stats-card.svg streak.svg
           if git diff --cached --quiet; then
             echo "Aucun changement"
             exit 0

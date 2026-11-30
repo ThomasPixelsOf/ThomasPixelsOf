@@ -20,13 +20,7 @@
 ![Playwright](https://img.shields.io/badge/-playwright-%232EAD33?style=plastic&logo=playwright&logoColor=white)<!-- auto -->
 <!-- TECH-END -->
 # 📊 GitHub Stats:
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.shion.dev/api?username=thomaspixelsof&bg_color=00000000&hide_border=true&title_color=58a6ff&text_color=c9d1d9&icon_color=58a6ff&ring_color=58a6ff&include_all_commits=false&count_private=false">
-  <img alt="GitHub stats" src="https://github-readme-stats.shion.dev/api?username=thomaspixelsof&bg_color=00000000&hide_border=true&title_color=2f80ed&text_color=434d58&icon_color=2f80ed&ring_color=2f80ed&include_all_commits=false&count_private=false">
-</picture><br/>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com/?user=thomaspixelsof&hide_border=true&background=00000000&ring=58a6ff&fire=58a6ff&currStreakNum=c9d1d9&sideNums=c9d1d9&currStreakLabel=58a6ff&sideLabels=c9d1d9&dates=8b949e">
-  <img alt="GitHub streak" src="https://streak-stats.demolab.com/?user=thomaspixelsof&hide_border=true&background=00000000&ring=2f80ed&fire=2f80ed&currStreakNum=434d58&sideNums=434d58&currStreakLabel=2f80ed&sideLabels=434d58&dates=6e7781">
-</picture><br/>
+<img src="stats-card.svg" alt="GitHub stats"><br/>
+<img src="streak.svg" alt="GitHub streak"><br/>
 
 ![](metrics.plugin.languages.svg)
