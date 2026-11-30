@@ -5,6 +5,13 @@
 
 import { writeFileSync } from "node:fs";
 
+// En cas d'erreur, le message apparait dans une annotation visible sur la page du run GitHub Actions.
+process.on("uncaughtException", (e) => {
+  const msg = [...String(e.message)].filter((c) => c >= " ").join("").slice(0, 500);
+  console.log("::error title=stats-card::" + msg);
+  process.exit(1);
+});
+
 const TOKEN = process.env.GH_STATS_TOKEN;
 const LOGIN = process.env.GH_OWNER || "ThomasPixelsOf";
 const OUTPUT = process.env.STATS_OUT || "stats-card.svg";
