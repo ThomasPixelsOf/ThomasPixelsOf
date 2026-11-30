@@ -194,6 +194,23 @@ const TIERS = [
 ];
 const T = TIERS[tier];
 const GLOW = tier === 8 ? "#ff7bd8" : tier >= 5 ? "#ffd23f" : tier >= 3 ? "#dfe4f0" : "#cf8a4e";
+// Dégradés de l'étoile (haut-gauche -> bas-droite) : plus le rang monte, plus ils sont lumineux. Rang S : arc-en-ciel qui tourne.
+const GRADS = [
+  ["#c4c9ce", "#8a9096"], // C
+  ["#e6a56e", "#9b5c30"], // C+
+  ["#f5b77a", "#b56b2e"], // B-
+  ["#f7f9fc", "#a7b0c2"], // B
+  ["#ffffff", "#c9d3e6", "#9fb0cf"], // B+
+  ["#fff3b0", "#ffcc00", "#f29100"], // A-
+  ["#fff7c7", "#ffd23f", "#f59e0b"], // A
+  ["#fff3b0", "#ffb300", "#ff6a00"], // A+
+  ["#ff3b30", "#ffd60a", "#34c759", "#0a84ff", "#bf5af2"], // S
+];
+const starGradient =
+  `<linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">` +
+  GRADS[tier].map((c, i, a) => `<stop offset="${(i / (a.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join("") +
+  (tier === 8 ? `<animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="3s" repeatCount="indefinite"/>` : "") +
+  `</linearGradient>`;
 const starPts = (cx, cy, ro, ri) =>
   Array.from({ length: 10 }, (_, i) => {
     const a = (Math.PI / 5) * i - Math.PI / 2;
@@ -215,7 +232,7 @@ if (tier >= 7) {
   }
 }
 const body =
-  `<polygon points="${starPts(SX, SY, 31, 15)}" fill="${tier === 8 ? "#ff3b30" : T.fill}" stroke="${T.edge}" stroke-width="6" stroke-linejoin="round" class="${tier === 8 ? "flash" : ""}"/>` +
+  `<polygon points="${starPts(SX, SY, 31, 15)}" fill="url(#sg)" stroke="${T.edge}" stroke-width="6" stroke-linejoin="round"/>` +
   (tier >= 2 ? `<ellipse cx="${SX - 9}" cy="${SY - 9}" rx="3.2" ry="6.5" transform="rotate(-38 ${SX - 9} ${SY - 9})" fill="#fff" opacity="0.8"/>` : "") +
   (tier >= 3 ? `<circle cx="${SX - 16}" cy="${SY + 1}" r="1.6" fill="#fff" opacity="0.8"/>` : "");
 star += `<g class="${tier >= 4 ? (tier >= 7 ? "bounce fast" : "bounce") : ""}">${body}</g>`;
@@ -246,6 +263,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.title{fill:#a371f7}.cap{fill:#8b949e}}
 </style>
 <defs>
+  ${starGradient}
   <filter id="sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
   <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
 </defs>
