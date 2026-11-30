@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195" font-family="Segoe UI, Ubuntu, Sans-Serif">
+<style>
+  text{fill:#434d58}
+  .m{fill:#6e7781}
+  .div{stroke:#d0d7de}
+  .big{font-size:28px;font-weight:700}
+  .lbl{font-size:14px}
+  .sub{font-size:12px}
+  .f{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.1s ease-in-out infinite alternate}
+  @keyframes fl{from{transform:scale(1.06,.8)}to{transform:scale(.9,1.1)}}
+  .rb{animation:hue 6s linear infinite}
+  @keyframes hue{to{filter:hue-rotate(360deg)}}
+  @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.m{fill:#8b949e}.div{stroke:#30363d}}
+</style>
+<defs>
+  <linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3b30"/><stop offset="0.2" stop-color="#ff9f1a"/><stop offset="0.4" stop-color="#f5d90a"/><stop offset="0.6" stop-color="#3fb950"/><stop offset="0.8" stop-color="#2f9bff"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+  <radialGradient id="halo"><stop offset="0.55" stop-color="#f5d90a" stop-opacity="0.28"/><stop offset="1" stop-color="#f5d90a" stop-opacity="0"/></radialGradient>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.8"/></filter>
+</defs>
+<line class="div" x1="165" y1="48" x2="165" y2="148"/>
+<line class="div" x1="330" y1="48" x2="330" y2="148"/>
+
+<text class="big" x="82" y="97" text-anchor="middle">734</text>
+<text class="lbl" x="82" y="124" text-anchor="middle">Total Contributions</text>
+<text class="sub m" x="82" y="147" text-anchor="middle">Aug 11, 2025 - Present</text>
+
+<circle cx="247.5" cy="92" r="64" fill="url(#halo)"/>
+<g class=""><g filter="url(#soft)"><g transform="translate(247.5 92) rotate(-125)"><g transform="translate(0 -41)"><path class="f" style="animation-delay:-0.00s" d="M0,0 C-7.215757648313924,-5.051030353819747 -4.329454588988354,-10.39069101357205 0,-14.431515296627849 C4.329454588988354,-10.39069101357205 7.215757648313924,-5.051030353819747 0,0Z" fill="#f5d90a"/><path class="f" style="animation-delay:-0.00s" d="M0,0 C-3.968666706572659,-2.778066694600861 -2.3812000239435953,-5.714880057464629 0,-7.937333413145318 C2.3812000239435953,-5.714880057464629 3.968666706572659,-2.778066694600861 0,0Z" fill="#fbee91"/></g></g><g transform="translate(247.5 92) rotate(-83.33333333333334)"><g transform="translate(0 -41)"><path class="f" style="animation-delay:-0.37s" d="M0,0 C-7.206954114611898,-5.044867880228328 -4.324172468767139,-10.378013925041133 0,-14.413908229223797 C4.324172468767139,-10.378013925041133 7.206954114611898,-5.044867880228328 0,0Z" fill="#f5d90a"/><path class="f" style="animation-delay:-0.37s" d="M0,0 C-3.9638247630365444,-2.774677334125581 -2.3782948578219267,-5.707907658772624 0,-7.927649526073089 C2.3782948578219267,-5.707907658772624 3.9638247630365444,-2.774677334125581 0,0Z" fill="#fbee91"/></g></g><g transform="translate(247.5 92) rotate(-41.66666666666667)"><g transform="translate(0 -41)"><path class="f" style="animation-delay:-0.74s" d="M0,0 C-9.13635773679655,-6.395450415757584 -5.4818146420779295,-13.156355140987031 0,-18.2727154735931 C5.4818146420779295,-13.156355140987031 9.13635773679655,-6.395450415757584 0,0Z" fill="#f5d90a"/><path class="f" style="animation-delay:-0.74s" d="M0,0 C-5.024996755238103,-3.517497728666672 -3.0149980531428615,-7.235995327542868 0,-10.049993510476206 C3.0149980531428615,-7.235995327542868 5.024996755238103,-3.517497728666672 0,0Z" fill="#fbee91"/></g></g><g transform="translate(247.5 92) rotate(0)"><g transform="translate(0 -41)"><path class="f" style="animation-delay:-0.01s" d="M0,0 C-11.698793058223067,-8.189155140756148 -7.019275834933841,-16.84626200384122 0,-23.397586116446135 C7.019275834933841,-16.84626200384122 11.698793058223067,-8.189155140756148 0,0Z" fill="#f5d90a"/><path class="f" style="animation-delay:-0.01s" d="M0,0 C-6.434336182022688,-4.504035327415881 -3.8606017092136122,-9.265444102112669 0,-12.868672364045375 C3.8606017092136122,-9.265444102112669 6.434336182022688,-4.504035327415881 0,0Z" fill="#fbee91"/></g></g><g transform="translate(247.5 92) rotate(41.66666666666666)"><g transform="translate(0 -41)"><path class="f" style="animation-delay:-0.38s" d="M0,0 C-9.694726549247916,-6.786308584473541 -5.816835929548749,-13.960406230916998 0,-19.38945309849583 C5.816835929548749,-13.960406230916998 9.694726549247916,-6.786308584473541 0,0Z" fill="#f5d90a"/><path class="f" style="animation-delay:-0.38s" d="M0,0 C-5.3320996020863545,-3.732469721460448 -3.1992597612518128,-7.67822342700435 0,-10.664199204172709 C3.1992597612518128,-7.67822342700435 5.3320996020863545,-3.732469721460448 0,0Z" fill="#fbee91"/></g></g><g transform="translate(247.5 92) rotate(83.33333333333334)"><g transform="translate(0 -41)"><path class="f" style="animation-delay:-0.75s" d="M0,0 C-6.715683020785791,-4.700978114550053 -4.029409812471474,-9.67058354993154 0,-13.431366041571582 C4.029409812471474,-9.67058354993154 6.715683020785791,-4.700978114550053 0,0Z" fill="#f5d90a"/><path class="f" style="animation-delay:-0.75s" d="M0,0 C-3.6936256614321854,-2.5855379630025297 -2.216175396859311,-5.318820952462347 0,-7.387251322864371 C2.216175396859311,-5.318820952462347 3.6936256614321854,-2.5855379630025297 0,0Z" fill="#fbee91"/></g></g><g transform="translate(247.5 92) rotate(125)"><g transform="translate(0 -41)"><path class="f" style="animation-delay:-0.02s" d="M0,0 C-6.903618102501273,-4.832532671750891 -4.142170861500763,-9.941210067601833 0,-13.807236205002546 C4.142170861500763,-9.941210067601833 6.903618102501273,-4.832532671750891 0,0Z" fill="#f5d90a"/><path class="f" style="animation-delay:-0.02s" d="M0,0 C-3.7969899563757004,-2.6578929694629903 -2.27819397382542,-5.467665537181008 0,-7.593979912751401 C2.27819397382542,-5.467665537181008 3.7969899563757004,-2.6578929694629903 0,0Z" fill="#fbee91"/></g></g></g>
+<circle cx="247.5" cy="92" r="40" fill="none" stroke="#f5d90a" stroke-width="5"/></g>
+<text class="big" x="247.5" y="102" text-anchor="middle" style="font-size:32px">2</text>
+<text class="lbl" x="247.5" y="164" text-anchor="middle" style="font-weight:600;fill:#f5d90a">Current Streak</text>
+<text class="sub m" x="247.5" y="183" text-anchor="middle">Nov 2 - Nov 30</text>
+
+<text class="big" x="412" y="97" text-anchor="middle">12</text>
+<text class="lbl" x="412" y="124" text-anchor="middle">Longest Streak</text>
+<text class="sub m" x="412" y="147" text-anchor="middle">Sep 4 - Sep 15</text>
+</svg>
