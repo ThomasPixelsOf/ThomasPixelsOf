@@ -2,13 +2,25 @@
   "Bevy": {
     "firstSeen": "2026-10-21"
   },
+  "Browser Extension": {
+    "firstSeen": "2026-11-30"
+  },
   "Bun": {
     "firstSeen": "2026-10-21"
   },
   "Electron.js": {
     "firstSeen": "2026-10-21"
   },
+  "Express.js": {
+    "firstSeen": "2026-11-30"
+  },
+  "Fluent UI": {
+    "firstSeen": "2026-11-30"
+  },
   "GitHub Actions": {
+    "firstSeen": "2026-11-30"
+  },
+  "Helmet": {
     "firstSeen": "2026-11-30"
   },
   "JWT": {
@@ -16,6 +28,9 @@
   },
   "NPM": {
     "firstSeen": "2026-10-21"
+  },
+  "Nginx": {
+    "firstSeen": "2026-11-30"
   },
   "NodeJS": {
     "firstSeen": "2026-10-21"
@@ -26,7 +41,34 @@
   "React": {
     "firstSeen": "2026-11-30"
   },
+  "React Router": {
+    "firstSeen": "2026-11-30"
+  },
+  "Supertest": {
+    "firstSeen": "2026-11-30"
+  },
+  "Testing Library": {
+    "firstSeen": "2026-11-30"
+  },
+  "VS Code Extension": {
+    "firstSeen": "2026-11-30"
+  },
   "Vite": {
     "firstSeen": "2026-10-21"
+  },
+  "Vitest": {
+    "firstSeen": "2026-11-30"
+  },
+  "bcrypt": {
+    "firstSeen": "2026-11-30"
+  },
+  "happy-dom": {
+    "firstSeen": "2026-11-30"
+  },
+  "otplib": {
+    "firstSeen": "2026-11-30"
+  },
+  "systemd": {
+    "firstSeen": "2026-11-30"
   }
 }
