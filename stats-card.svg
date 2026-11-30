@@ -10,12 +10,12 @@
   @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.title{fill:#a371f7}.track{stroke:#30363d}.ring{stroke:#a371f7}}
 </style>
 <text class="title" x="25" y="35">ThomasPixelsOf Github Stats :</text>
-<text class="lbl" x="25" y="72">Total Commits (last year):</text><text class="val" x="245" y="72">200</text>
-<text class="lbl" x="25" y="97">Total Commits (all time):</text><text class="val" x="245" y="97">200</text>
+<text class="lbl" x="25" y="72">Total Commits (last year):</text><text class="val" x="245" y="72">202</text>
+<text class="lbl" x="25" y="97">Total Commits (all time):</text><text class="val" x="245" y="97">202</text>
 <text class="lbl" x="25" y="122">Total PRs:</text><text class="val" x="245" y="122">0</text>
 <text class="lbl" x="25" y="147">Total Issues:</text><text class="val" x="245" y="147">7</text>
 <text class="lbl" x="25" y="172">Contributed to (last year):</text><text class="val" x="245" y="172">2</text>
 <circle class="track" cx="395" cy="105" r="38" fill="none" stroke-width="6"/>
-<circle class="ring" cx="395" cy="105" r="38" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="25.3 238.8" transform="rotate(-90 395 105)"/>
+<circle class="ring" cx="395" cy="105" r="38" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="25.5 238.8" transform="rotate(-90 395 105)"/>
 <text class="rank" x="395" y="116" text-anchor="middle">C</text>
 </svg>
