@@ -10,8 +10,9 @@ const LOGIN = process.env.GH_OWNER || "ThomasPixelsOf";
 const OUTPUT = process.env.STREAK_OUT || "assets/streak.svg";
 const DEMO = process.env.STREAK_DEMO; // simulated streak, to test the rendering
 
-// Ring color according to the number of streak days: green (1), yellow (2-3), orange (4), dark orange (5), orange-red (6), red (7), dark red (8),
-// blue (9), purple (10), white-grey (11) and the animated rainbow from day 12. Flames are at their maximum from day 9 on.
+// Ring color according to the number of streak days: green (1), yellow (2-3), orange (4), dark orange (5), orange-red (6), red (7),
+// dark red (8), blue (9), purple (10), white-grey (11), then the metals silver (12), gold (13), platinum (14), diamond (15)
+// and the animated rainbow from day 16. Flames are at their maximum from day 9 on.
 const STEPS = [
   "#3fb950", // 1 green
   "#f5d90a", // 2 yellow
@@ -25,6 +26,14 @@ const STEPS = [
   "#9333ea", // 10 purple
   "#cdd2d8", // 11 white-grey: the same flame with all the saturation removed
 ];
+// Days 12-15: metals in order of rarity. Each one has a base color, a light and a dark tone (shiny gradient),
+// a flame tint and the shape of its particles.
+const METALS = {
+  12: { base: "#b4bdc9", light: "#eef2f7", dark: "#7b8794", flame: "#9ea8b6", shape: "flake" }, // silver
+  13: { base: "#e4b21c", light: "#fff0a0", dark: "#9a6a00", flame: "#f2c230", shape: "flake" }, // gold
+  14: { base: "#cfe4f6", light: "#ffffff", dark: "#8fb0cf", flame: "#c4dcf0", shape: "diamond" }, // platinum
+  15: { base: "#5ad7ff", light: "#e6fbff", dark: "#1f86c9", flame: "#7fe0ff", shape: "sparkle" }, // diamond
+};
 const NONE = "#6e7781"; // no current streak
 
 // ---- Data ----
@@ -204,14 +213,30 @@ function smokeFx(cx) {
 }
 
 // Embers: small sparks rising from the crown of fire and dying out (the more days, the more of them).
-function embers(cx, level, color, rainbow) {
-  const n = 2 + Math.round(level * 0.6); // 3 to 8 embers
+// Metal particles: silver and gold flakes (round), platinum flecks (diamond shape) and diamond glints (4-point sparkle).
+function glint(metal, i, x, y, dx, delay, dur, k) {
+  const fill = [metal.light, metal.base, metal.flame][i % 3];
+  const common = `class="em" style="--dx:${dx.toFixed(1)}px;animation-delay:-${delay.toFixed(2)}s;animation-duration:${dur.toFixed(2)}s" fill="${fill}"`;
+  const p = (dx2, dy2) => `${(x + dx2 * k).toFixed(1)},${(y + dy2 * k).toFixed(1)}`;
+  if (metal.shape === "sparkle") return `<path ${common} d="M${p(0, -4)} L${p(1, -1)} L${p(4, 0)} L${p(1, 1)} L${p(0, 4)} L${p(-1, 1)} L${p(-4, 0)} L${p(-1, -1)}Z"/>`;
+  if (metal.shape === "diamond") return `<path ${common} d="M${p(0, -3)} L${p(2, 0)} L${p(0, 3)} L${p(-2, 0)}Z"/>`;
+  return `<circle ${common} cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.6 * k).toFixed(1)}" stroke="${metal.dark}" stroke-width="0.4"/>`;
+}
+
+function embers(cx, level, color, rainbow, metal) {
+  const n = 2 + Math.round(level * 0.6) + (metal ? 5 : 0); // 3 to 8 embers
   const rand = rng(97);
   let out = "";
   for (let i = 0; i < n; i++) {
     const a = -Math.PI / 2 + (rand() - 0.5) * 2.4; // around the top of the ring
     const r = R + 8 + rand() * 16;
     const fill = rainbow ? `hsl(${Math.round(rand() * 360)} 100% 65%)` : mix(color, 0.45 + rand() * 0.45);
+    if (metal) {
+      // metal level: the particles are made of the metal itself
+      const my = CY + r * Math.sin(a);
+      out += glint(metal, i, cx + r * Math.cos(a), my, (r * Math.cos(a)) * 0.3 + (rand() - 0.5) * 3, rand() * 2.4, 1.6 + rand(), 1.15 + rand() * 0.9);
+      continue;
+    }
     out +=
       `<circle class="em" style="--dx:${((r * Math.cos(a)) * 0.3 + (rand() - 0.5) * 3).toFixed(1)}px;animation-delay:-${(rand() * 2.4).toFixed(2)}s;animation-duration:${(1.6 + rand()).toFixed(2)}s" ` +
       `cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(CY + r * Math.sin(a)).toFixed(1)}" r="${(1 + rand() * 1.2).toFixed(1)}" fill="${fill}"/>`;
@@ -221,15 +246,16 @@ function embers(cx, level, color, rainbow) {
 
 // A ring with its flame: the color and size of the flame depend on the number of days (same rule for the current and the longest streak).
 function ring(cx, n, title, dates, id) {
-  const rainbow = n >= 12; // from 12 days on: animated rainbow
-  const color = n === 0 ? NONE : rainbow ? "#c084fc" : STEPS[Math.min(n, STEPS.length) - 1];
+  const rainbow = n >= 16; // from day 16 on: animated rainbow
+  const color = n === 0 ? NONE : rainbow ? "#c084fc" : METALS[n] ? METALS[n].base : STEPS[Math.min(n, STEPS.length) - 1];
   const level = Math.min(n, 10);
   const amp = Math.min(50, 14 + 4 * level);
   const white = n === 11;
   let flames = "";
-  let defs = `<radialGradient id="halo${id}"><stop offset="0.55" stop-color="${color}" stop-opacity="0.28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+  const metal = METALS[n];
+  let defs = (metal ? `<linearGradient id="mt${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${metal.light}"/><stop offset="0.3" stop-color="${metal.base}"/><stop offset="0.55" stop-color="${metal.dark}"/><stop offset="0.8" stop-color="${metal.base}"/><stop offset="1" stop-color="${metal.light}"/></linearGradient><linearGradient id="lg${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${metal.dark}"/><stop offset="0.5" stop-color="${metal.base}"/><stop offset="1" stop-color="${metal.dark}"/></linearGradient>` : "") + `<radialGradient id="halo${id}"><stop offset="0.55" stop-color="${color}" stop-opacity="0.28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
   if (level > 0) {
-    defs += `<radialGradient id="fg${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${CY}" r="${(R + 2 + amp).toFixed(1)}"><stop offset="${(R / (R + 2 + amp)).toFixed(2)}" stop-color="${color}"/><stop offset="0.55" stop-color="${color}"/><stop offset="1" stop-color="${mix(color, 0.6)}" stop-opacity="0.35"/></radialGradient>`;
+    defs += `<radialGradient id="fg${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${CY}" r="${(R + 2 + amp).toFixed(1)}"><stop offset="${(R / (R + 2 + amp)).toFixed(2)}" stop-color="${color}"/><stop offset="0.55" stop-color="${metal ? metal.flame : color}"/><stop offset="1" stop-color="${mix(color, 0.6)}" stop-opacity="0.35"/></radialGradient>`;
     flames =
       flameLayer(cx, level, 1, R - 1, rainbow ? "url(#rb)" : `url(#fg${id})`, 0.95, 11) +
       flameLayer(cx, level, 0.55, R - 1, rainbow ? "#ffffff" : mix(color, 0.7), rainbow ? 0.4 : 0.9, 29);
@@ -238,10 +264,10 @@ function ring(cx, n, title, dates, id) {
     `<defs>${defs}</defs>` +
     (n === 0 ? smokeFx(cx) : "") +
     (level > 0 ? `<circle cx="${cx}" cy="${CY}" r="${R + 24}" fill="url(#halo${id})"/>` : "") +
-    `<g class="${rainbow ? "rb" : ""}"><g filter="url(#soft)" class="fire" style="transform-origin:${cx}px ${CY + R}px">${flames}</g>${level > 0 ? embers(cx, level, color, rainbow) : ""}` +
-    `<circle cx="${cx}" cy="${CY}" r="${R}" fill="none" stroke="${rainbow ? "url(#rb)" : color}" stroke-width="5"/></g>` +
+    `<g class="${rainbow ? "rb" : ""}"><g filter="url(#soft)" class="fire" style="transform-origin:${cx}px ${CY + R}px">${flames}</g>${level > 0 ? embers(cx, level, color, rainbow, metal) : ""}` +
+    `<circle cx="${cx}" cy="${CY}" r="${R}" fill="none" stroke="${rainbow ? "url(#rb)" : metal ? `url(#mt${id})` : color}" stroke-width="5"/></g>` +
     `<text class="big" x="${cx}" y="${CY + 10}" text-anchor="middle" style="font-size:32px">${n}</text>` +
-    `<text class="lbl" x="${cx}" y="173" text-anchor="middle" style="font-weight:600;${white ? "" : `fill:${rainbow ? "url(#rb)" : color}`}">${title}</text>` +
+    `<text class="lbl" x="${cx}" y="173" text-anchor="middle" style="font-weight:600;${white ? "" : `fill:${rainbow ? "url(#rb)" : metal ? `url(#lg${id})` : color}`}">${title}</text>` +
     `<text class="sub m" x="${cx}" y="192" text-anchor="middle">${n ? range(dates.start, dates.end) : "-"}</text>`
   );
 }
