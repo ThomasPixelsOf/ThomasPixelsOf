@@ -55,25 +55,29 @@ async function load() {
     `query($l:String!,$from:DateTime!,$mfrom:DateTime!){user(login:$l){createdAt followers{totalCount} pullRequests{totalCount} issues{totalCount}
       repositoriesContributedTo(first:1,contributionTypes:[COMMIT,ISSUE,PULL_REQUEST,REPOSITORY]){totalCount}
       repositories(ownerAffiliations:OWNER,privacy:PUBLIC,first:100){nodes{stargazerCount}}
-      contributionsCollection(from:$from){totalCommitContributions totalPullRequestReviewContributions}
-      month:contributionsCollection(from:$mfrom){totalCommitContributions}}}`,
+      contributionsCollection(from:$from){totalCommitContributions restrictedContributionsCount totalPullRequestReviewContributions}
+      month:contributionsCollection(from:$mfrom){totalCommitContributions restrictedContributionsCount}}}`,
     { l: LOGIN, from: lastYear.toISOString(), mfrom: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString() }
   );
   const u = main.user;
   // commits au total : somme année par année depuis la création du compte (l'API limite chaque requête à 1 an)
   const created = new Date(u.createdAt);
-  let allCommits = 0;
+  let allCommits = 0, allRestricted = 0;
   for (let y = created.getUTCFullYear(); y <= now.getUTCFullYear(); y++) {
     const from = new Date(Math.max(created.getTime(), Date.UTC(y, 0, 1)));
     const to = new Date(Math.min(now.getTime(), Date.UTC(y, 11, 31, 23, 59, 59)));
     const d = await gql(
-      `query($l:String!,$from:DateTime!,$to:DateTime!){user(login:$l){contributionsCollection(from:$from,to:$to){totalCommitContributions}}}`,
+      `query($l:String!,$from:DateTime!,$to:DateTime!){user(login:$l){contributionsCollection(from:$from,to:$to){totalCommitContributions restrictedContributionsCount}}}`,
       { l: LOGIN, from: from.toISOString(), to: to.toISOString() }
     );
     allCommits += d.user.contributionsCollection.totalCommitContributions;
+    allRestricted += d.user.contributionsCollection.restrictedContributionsCount ?? 0;
   }
   return {
     commitsMonth: u.month?.totalCommitContributions ?? null,
+    hiddenMonth: u.month?.restrictedContributionsCount ?? null,
+    hiddenYear: u.contributionsCollection.restrictedContributionsCount ?? null,
+    hiddenAll: allRestricted,
     commitsYear: u.contributionsCollection.totalCommitContributions,
     commitsAll: allCommits,
     prs: u.pullRequests?.totalCount ?? null,
@@ -163,7 +167,9 @@ const computedRank = personal ? personal.rank : standardRank;
 const rankNote = personal
   ? `personal rank ${personal.rank}: score ${personal.score.toFixed(2)}, ${personal.active} active 30-day windows of ${personal.windows}${personal.provisional ? ", provisional (not enough history)" : ""}`
   : "standard formula";
+const dataNote = `diagnostic: commits visible month/year/all = ${d.commitsMonth}/${d.commitsYear}/${d.commitsAll}; hidden private contributions month/year/all = ${d.hiddenMonth ?? "n/a"}/${d.hiddenYear ?? "n/a"}/${d.hiddenAll ?? "n/a"}`;
 console.log("Rang : " + rankNote);
+console.log(dataNote);
 const rank = DEMO !== undefined && LEVELS.includes(DEMO) ? DEMO : computedRank; // STATS_DEMO=S : aperçu d'un rang
 
 const W = 495, H = 195;
@@ -314,7 +320,7 @@ if (tier >= 6) {
 }
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Ubuntu, Sans-Serif">
-<!-- ${rankNote} -->
+<!-- ${rankNote} | ${dataNote} -->
 <style>
   text{fill:#434d58}
   .title{font-size:18px;font-weight:600;fill:#8250df}
