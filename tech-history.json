@@ -15,12 +15,16 @@
   "Bevy": {
     "firstSeen": "2026-10-21",
     "repos": [
+      "ThomasPixelsOf/Rust-Engine",
       "legacy"
     ]
   },
   "Bun": {
     "firstSeen": "2026-10-21",
     "repos": [
+      "ThomasPixelsOf/Tenant-test",
+      "ThomasPixelsOf/Translate-Express",
+      "ThomasPixelsOf/pixelandia",
       "legacy"
     ]
   },
@@ -45,6 +49,7 @@
   "Electron.js": {
     "firstSeen": "2026-10-21",
     "repos": [
+      "ThomasPixelsOf/Mod-Version-Inspector",
       "legacy"
     ]
   },
@@ -66,9 +71,17 @@
       "legacy"
     ]
   },
+  "GitHub Actions": {
+    "firstSeen": "2026-11-30",
+    "repos": [
+      "ThomasPixelsOf/Tenant-test",
+      "ThomasPixelsOf/Translate-Express"
+    ]
+  },
   "JWT": {
     "firstSeen": "2026-10-21",
     "repos": [
+      "ThomasPixelsOf/Tenant-test",
       "legacy"
     ]
   },
@@ -81,6 +94,11 @@
   "NPM": {
     "firstSeen": "2026-10-21",
     "repos": [
+      "ThomasPixelsOf/EcoPrompt-VSCode-Extension",
+      "ThomasPixelsOf/Mod-Version-Inspector",
+      "ThomasPixelsOf/Tenant-test",
+      "ThomasPixelsOf/Translate-Express",
+      "ThomasPixelsOf/pixelandia",
       "legacy"
     ]
   },
@@ -93,6 +111,11 @@
   "NodeJS": {
     "firstSeen": "2026-10-21",
     "repos": [
+      "ThomasPixelsOf/EcoPrompt-VSCode-Extension",
+      "ThomasPixelsOf/Mod-Version-Inspector",
+      "ThomasPixelsOf/Tenant-test",
+      "ThomasPixelsOf/Translate-Express",
+      "ThomasPixelsOf/pixelandia",
       "legacy"
     ]
   },
@@ -105,6 +128,7 @@
   "Playwright": {
     "firstSeen": "2026-10-21",
     "repos": [
+      "ThomasPixelsOf/Tenant-test",
       "legacy"
     ]
   },
@@ -112,6 +136,12 @@
     "firstSeen": "2026-10-21",
     "repos": [
       "legacy"
+    ]
+  },
+  "React": {
+    "firstSeen": "2026-11-30",
+    "repos": [
+      "ThomasPixelsOf/Tenant-test"
     ]
   },
   "SQLite": {
@@ -129,6 +159,7 @@
   "Vite": {
     "firstSeen": "2026-10-21",
     "repos": [
+      "ThomasPixelsOf/Tenant-test",
       "legacy"
     ]
   },
