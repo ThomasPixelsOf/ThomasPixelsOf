@@ -11,7 +11,7 @@ const EXCLUDE_FORKS = true;
 const EXCLUDE_ARCHIVED = true;
 const EXCLUDE_LANGS = new Set([]); // ex: ["HTML", "CSS", "Jupyter Notebook"]
 const EXCLUDE_REPOS = new Set([]); // ex: ["ThomasPixelsOf/old-stuff"]
-const TOP = 8;
+const TOP = 20; // tous les langages détectés (la carte s'agrandit toute seule)
 const OUTPUT = "assets/languages.svg";
 // -------------------
 
@@ -57,11 +57,40 @@ const repos = (await listRepos()).filter(
 );
 
 const totals = {};
+// GitHub regroupe tout le JavaScript (js, jsx, mjs, cjs) et tout le TypeScript (ts, tsx, mts, cts) : on répartit leurs octets
+// selon la taille réelle des fichiers de chaque extension dans le repo, pour les distinguer.
+const FAMILY = {
+  JavaScript: { js: "JavaScript", jsx: "JSX", mjs: "MJS", cjs: "CJS" },
+  TypeScript: { ts: "TypeScript", tsx: "TSX", mts: "MTS", cts: "CTS" },
+};
+const SKIP_PATH = /(^|\/)(node_modules|dist|build|target|vendor|\.git)\/|\.min\./;
 for (const r of repos) {
   const langs = await gh(`https://api.github.com/repos/${r.full_name}/languages`);
+  let tree = null;
+  if (langs.JavaScript || langs.TypeScript) {
+    try {
+      const t = await gh(`https://api.github.com/repos/${r.full_name}/git/trees/${r.default_branch}?recursive=1`);
+      tree = t.tree.filter((e) => e.type === "blob" && !SKIP_PATH.test(e.path));
+    } catch (e) {
+      console.log(`::warning title=languages::arbre de fichiers illisible, JS/TS non détaillés : ${e.message}`);
+    }
+  }
   for (const [name, bytes] of Object.entries(langs)) {
     if (EXCLUDE_LANGS.has(name)) continue;
-    totals[name] = (totals[name] || 0) + bytes;
+    const fam = FAMILY[name];
+    const weights = {};
+    if (fam && tree) {
+      for (const e of tree) {
+        const label = fam[e.path.split(".").pop().toLowerCase()];
+        if (label) weights[label] = (weights[label] || 0) + e.size;
+      }
+    }
+    const wsum = Object.values(weights).reduce((a, b) => a + b, 0);
+    if (wsum > 0) {
+      for (const [label, w] of Object.entries(weights)) totals[label] = (totals[label] || 0) + (bytes * w) / wsum;
+    } else {
+      totals[name] = (totals[name] || 0) + bytes;
+    }
   }
 }
 
@@ -81,6 +110,9 @@ const LANG_COLORS = {
   C: "#555555", "C++": "#f34b7d", "C#": "#178600", PowerShell: "#012456",
   Shell: "#89e051", Batchfile: "#C1F12E", CMake: "#DA3434", Dockerfile: "#384d54",
   WGSL: "#1a5e9a", Markdown: "#083fa1", SVG: "#ff9900", Go: "#00ADD8", Vue: "#41b883",
+  JSON: "#8a8a8a", InnoSetup: "#264b99", "Inno Setup": "#264b99",
+  // variantes par extension (nuances du langage d'origine pour rester lisibles dans la barre)
+  TSX: "#5b9bd5", MTS: "#2a63a8", CTS: "#1f4f87", JSX: "#f8ec8f", MJS: "#cdbb3a", CJS: "#a89a2c",
 };
 // Langage inconnu : couleur stable calculée depuis son nom (jamais dépendante du rang).
 const colorOf = (name) =>
@@ -106,7 +138,7 @@ const legend = top
     const cx = PAD + (i % 2) * (BAR_W / 2);
     const cy = 82 + Math.floor(i / 2) * ROW_H;
     return `<circle cx="${cx + 5}" cy="${cy - 4}" r="5" fill="${colorOf(l.name)}"/>` +
-      `<text x="${cx + 16}" y="${cy}" font-size="12">${esc(l.name)} ${l.pct.toFixed(1)}%</text>`;
+      `<text x="${cx + 16}" y="${cy}" font-size="12">${esc(l.name)} ${l.pct < 0.1 ? "&lt;0.1" : l.pct.toFixed(1)}%</text>`;
   })
   .join("");
 
