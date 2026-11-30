@@ -10,7 +10,8 @@ const LOGIN = process.env.GH_OWNER || "ThomasPixelsOf";
 const OUTPUT = process.env.STREAK_OUT || "assets/streak.svg";
 const DEMO = process.env.STREAK_DEMO; // simulated streak, to test the rendering
 
-// Ring color according to the number of streak days. From 9 days on: same color, flames at maximum.
+// Ring color according to the number of streak days: green -> dark red (days 1-8), then blue (9), purple (10), white (11)
+// and the animated rainbow from day 12. Flames are at their maximum from day 9 on.
 const STEPS = [
   "#3fb950", // 1 vert
   "#1f8a3b", // 2 dark green
@@ -20,7 +21,9 @@ const STEPS = [
   "#f06a00", // 6 dark orange
   "#ff3b30", // 7 rouge
   "#c1121f", // 8 dark red
-  "#c1121f", // 9+ dark red, maximum flames
+  "#2f81f7", // 9 blue
+  "#9333ea", // 10 purple
+  "#cdd2d8", // 11 white-grey: the same flame with all the saturation removed
 ];
 const NONE = "#6e7781"; // no current streak
 
@@ -218,10 +221,11 @@ function embers(cx, level, color, rainbow) {
 
 // A ring with its flame: the color and size of the flame depend on the number of days (same rule for the current and the longest streak).
 function ring(cx, n, title, dates, id) {
-  const rainbow = n > 9; // above 9 days: animated rainbow
-  const color = n === 0 ? NONE : rainbow ? "#c084fc" : STEPS[Math.min(n, 9) - 1];
+  const rainbow = n >= 12; // from 12 days on: animated rainbow
+  const color = n === 0 ? NONE : rainbow ? "#c084fc" : STEPS[Math.min(n, STEPS.length) - 1];
   const level = Math.min(n, 10);
   const amp = Math.min(50, 14 + 4 * level);
+  const white = n === 11;
   let flames = "";
   let defs = `<radialGradient id="halo${id}"><stop offset="0.55" stop-color="${color}" stop-opacity="0.28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
   if (level > 0) {
@@ -237,7 +241,7 @@ function ring(cx, n, title, dates, id) {
     `<g class="${rainbow ? "rb" : ""}"><g filter="url(#soft)" class="fire" style="transform-origin:${cx}px ${CY + R}px">${flames}</g>${level > 0 ? embers(cx, level, color, rainbow) : ""}` +
     `<circle cx="${cx}" cy="${CY}" r="${R}" fill="none" stroke="${rainbow ? "url(#rb)" : color}" stroke-width="5"/></g>` +
     `<text class="big" x="${cx}" y="${CY + 10}" text-anchor="middle" style="font-size:32px">${n}</text>` +
-    `<text class="lbl" x="${cx}" y="173" text-anchor="middle" style="font-weight:600;fill:${rainbow ? "url(#rb)" : color}">${title}</text>` +
+    `<text class="lbl" x="${cx}" y="173" text-anchor="middle" style="font-weight:600;${white ? "" : `fill:${rainbow ? "url(#rb)" : color}`}">${title}</text>` +
     `<text class="sub m" x="${cx}" y="192" text-anchor="middle">${n ? range(dates.start, dates.end) : "-"}</text>`
   );
 }
