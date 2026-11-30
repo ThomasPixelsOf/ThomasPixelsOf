@@ -52,11 +52,11 @@ async function gql(query, variables) {
 // hors de tes repos perso, et on les ajoute aux totaux. Limite : 30 requêtes/minute, d'où la pause.
 const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
 let searchFailed = false;
-async function search(kind, q, perPage = 1) {
+async function search(kind, q, perPage = 1, page = 1) {
   await new Promise((r) => setTimeout(r, 2500));
   try {
     return await retry(async () => {
-      const res = await fetch(`https://api.github.com/search/${kind}?q=${q}&per_page=${perPage}`, {
+      const res = await fetch(`https://api.github.com/search/${kind}?q=${q}&per_page=${perPage}&page=${page}`, {
         headers: { Authorization: `Bearer ${process.env.PUBLIC_TOKEN || TOKEN}`, "User-Agent": "profile-stats-card", Accept: "application/vnd.github+json" },
       });
       const quota = res.headers.get("x-ratelimit-remaining") === "0" || res.headers.get("retry-after");
@@ -117,7 +117,14 @@ async function load() {
   const exAll = await extraCommits(null, null);
   const sIssues = await search("issues", `author:${LOGIN}+type:issue`, 100);
   const sPrs = await search("issues", `author:${LOGIN}+type:pr`, 100);
-  const sCommits = await search("commits", OTHER, 100);
+  // repos où tu as des commits : plusieurs pages, sinon les petits repos (peu de commits) passent sous le seuil des 100 premiers résultats
+  const commitItems = [];
+  for (let page = 1; page <= 10; page++) {
+    const r = await search("commits", OTHER, 100, page);
+    commitItems.push(...(r?.items || []));
+    if (!r || (r.items || []).length < 100) break;
+  }
+  const sCommits = { items: commitItems };
   const repoNames = new Set([
     ...(sCommits?.items || []).map((i) => i.repository?.full_name),
     ...[...(sIssues?.items || []), ...(sPrs?.items || [])].map((i) => (i.repository_url || "").replace("https://api.github.com/repos/", "")),
