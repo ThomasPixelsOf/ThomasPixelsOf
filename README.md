@@ -4,7 +4,7 @@
 
 ![](assets/languages.svg)
 
-# 💻 Tech Stack:
+# 💻 Github Tech Stack :
 <!-- TECH-START -->
 <!-- Bloc généré automatiquement par tech.mjs : toute modification ici sera écrasée. Ajoute un topic GitHub ou du code dans un repo, ou retire un badge dans scripts/tech-history.json. -->
 **Runtime & Web**<br/>

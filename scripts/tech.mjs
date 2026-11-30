@@ -21,6 +21,8 @@ const START = "<!-- TECH-START -->";
 const END = "<!-- TECH-END -->";
 const EXCLUDE_FORKS = true;
 const EXCLUDE_ARCHIVED = false; // un repo archivé reste une techno que tu as utilisée
+// Organisations GitHub dont les repos comptent aussi dans la stack (noms exacts). Vide par défaut : on n'inclut jamais une organisation sans qu'elle soit listée ici.
+const ORGS = []; // ex: ["mon-organisation"]
 const EXCLUDE_REPOS = new Set([]); // ex: ["ThomasPixelsOf/old-stuff"]
 const MIN_REPOS = 1; // nombre de repos minimum pour afficher un badge détecté
 const BADGE_HEIGHT = 28; // hauteur d'un badge en pixels (18 = taille d'origine de shields.io)
@@ -84,6 +86,19 @@ const CATALOG = {
   "Confluence": `https://img.shields.io/badge/confluence-%23172BF4.svg?${S}&logo=confluence&logoColor=white`,
   "CMake": `https://img.shields.io/badge/CMake-%23008FBA.svg?${S}&logo=cmake&logoColor=white`,
   "Bitwarden": `https://img.shields.io/badge/bitwarden-%23175DDC.svg?${S}&logo=bitwarden&logoColor=white`,
+  "Express.js": `https://img.shields.io/badge/express.js-%23404d59.svg?${S}&logo=express&logoColor=%2361DAFB`,
+  "Vitest": `https://img.shields.io/badge/vitest-6E9F18?${S}&logo=vitest&logoColor=white`,
+  "Testing Library": `https://img.shields.io/badge/Testing_Library-E33332?${S}&logo=testinglibrary&logoColor=white`,
+  "Supertest": `https://img.shields.io/badge/supertest-%23009688?${S}&logo=npm&logoColor=white`,
+  "systemd": `https://img.shields.io/badge/systemd-30D475?${S}&logo=linux&logoColor=white`,
+  "VS Code Extension": `https://img.shields.io/badge/VS_Code_Extension-007ACC?${S}&logo=vscodium&logoColor=white`,
+  "Browser Extension": `https://img.shields.io/badge/Browser_Extension-4285F4?${S}&logo=googlechrome&logoColor=white`,
+  "Fluent UI": `https://img.shields.io/badge/Fluent_UI-0078D4?${S}&logo=react&logoColor=white`,
+  "React Router": `https://img.shields.io/badge/React_Router-CA4245?${S}&logo=reactrouter&logoColor=white`,
+  "Helmet": `https://img.shields.io/badge/helmet-%23000000?${S}&logo=npm&logoColor=white`,
+  "bcrypt": `https://img.shields.io/badge/bcrypt-%23338033?${S}&logo=npm&logoColor=white`,
+  "otplib": `https://img.shields.io/badge/otplib-%23FF6F00?${S}&logo=npm&logoColor=white`,
+  "happy-dom": `https://img.shields.io/badge/happy--dom-%23FFC107?${S}&logo=npm&logoColor=black`,
 };
 
 
@@ -106,7 +121,9 @@ const FILE_RULES = [
   [/(^|\/)wrangler\.(toml|json|jsonc)$/, ["Cloudflare"]],
   [/\.uproject$/, ["Unreal Engine"]],
   [/\.user\.js$/, ["Tampermonkey"]],
-  [/(^|\/)nginx\.conf$/, ["Nginx"]],
+  [/(^|\/)nginx[^/]*\.conf$/, ["Nginx"]],
+  [/\.(service|timer)$/, ["systemd"]],
+  [/(^|\/)vitest\.config\.[cm]?[jt]s$/, ["Vitest"]],
   [/\.(sqlite3?|db3?)$/, ["SQLite"]],
   [/(^|\/)azure-pipelines\.ya?ml$|\.bicep$/, ["Azure"]],
   [/(^|\/)(Dockerfile(\..+)?|docker-compose\.ya?ml|compose\.ya?ml)$/, ["Docker"]],
@@ -129,6 +146,16 @@ const NPM_DEPS = [
   [/^@azure\//, "Azure"],
   [/^(sqlite3|better-sqlite3)$/, "SQLite"],
   [/^(react|react-dom)$/, "React"],
+  [/^express$/, "Express.js"],
+  [/^vitest$/, "Vitest"],
+  [/^@testing-library\//, "Testing Library"],
+  [/^supertest$/, "Supertest"],
+  [/^@fluentui\//, "Fluent UI"],
+  [/^react-router(-dom)?$/, "React Router"],
+  [/^helmet$/, "Helmet"],
+  [/^bcrypt(js)?$/, "bcrypt"],
+  [/^otplib$/, "otplib"],
+  [/^happy-dom$/, "happy-dom"],
 ];
 const CARGO_DEPS = [
   [/^\s*bevy\b/m, "Bevy"],
@@ -181,7 +208,14 @@ async function listRepos() {
     repos.push(...batch);
     if (batch.length < 100) break;
   }
-  return repos;
+  for (const org of ORGS) {
+    for (let page = 1; ; page++) {
+      const batch = (await gh(`https://api.github.com/orgs/${org}/repos?type=all&per_page=100&page=${page}`)) || [];
+      repos.push(...batch);
+      if (batch.length < 100) break;
+    }
+  }
+  return [...new Map(repos.map((r) => [r.full_name, r])).values()];
 }
 
 const SELF = `${OWNER}/${OWNER}`.toLowerCase(); // le repo de profil lui-même n'est pas un projet
@@ -232,8 +266,14 @@ for (const r of repos) {
   for (const p of manifests(/(^|\/)package\.json$/)) {
     try {
       const pkg = JSON.parse((await rawFile(r.full_name, p)) || "{}");
+      if (pkg.engines?.vscode) add("VS Code Extension", r.full_name);
       const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
       for (const d of deps) for (const [re, b] of NPM_DEPS) if (re.test(d)) add(b, r.full_name);
+    } catch {}
+  }
+  for (const p of manifests(/(^|\/)manifest\.json$/)) {
+    try {
+      if (JSON.parse((await rawFile(r.full_name, p)) || "{}").manifest_version) add("Browser Extension", r.full_name);
     } catch {}
   }
   for (const p of manifests(/(^|\/)Cargo\.toml$/)) {
@@ -265,12 +305,13 @@ if (!existsSync(HISTORY) || readFileSync(HISTORY, "utf8") !== historyText) write
 // Catégories affichées dans le README, dans cet ordre. Chaque catégorie est en ordre alphabétique.
 // Un badge absent de toutes les catégories est placé dans "Other" à la fin.
 const GROUPS = [
-  ["Runtime & Web", [".Net", "Bun", "Electron.js", "Flask", "JWT", "Nginx", "NodeJS", "NPM", "React", "SQLite", "Tampermonkey", "Vite"]],
+  ["Runtime & Web", [".Net", "Bun", "Electron.js", "Express.js", "Flask", "JWT", "Nginx", "NodeJS", "NPM", "React", "SQLite", "Tampermonkey", "Vite"]],
+  ["Libraries", ["bcrypt", "Fluent UI", "happy-dom", "Helmet", "otplib", "React Router"]],
   ["Graphics & Native", ["Android", "Bevy", "CMake", "FFmpeg", "Gradle", "nVIDIA", "OpenGL", "Qt", "Unreal Engine", "WebGL"]],
   ["Cloud", ["Azure", "Cloudflare", "Docker", "Firebase", "GitHub Actions"]],
-  ["Testing", ["Playwright", "Selenium"]],
-  ["Tools", ["Confluence", "Git", "Jira", "Notion", "Power Bi"]],
-  ["Systems & Self-hosting", ["Bitwarden", "Home Assistant", "Pi-Hole", "Plex", "Prometheus", "Raspberry Pi", "TOR", "XFCE"]],
+  ["Testing", ["Playwright", "Selenium", "Supertest", "Testing Library", "Vitest"]],
+  ["Tools", ["Browser Extension", "Confluence", "Git", "Jira", "Notion", "Power Bi", "VS Code Extension"]],
+  ["Systems & Self-hosting", ["Bitwarden", "Home Assistant", "Pi-Hole", "Plex", "Prometheus", "Raspberry Pi", "systemd", "TOR", "XFCE"]],
 ];
 const wantedSet = new Set(Object.keys(CATALOG).filter((b) => history[b] && !LANGUAGES.has(b)));
 const grouped = new Set(GROUPS.flatMap(([, items]) => items));
