@@ -190,7 +190,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 // ---- Etoile de rang, façon Warp Star de Kirby : arrondie, contour épais, reflet, qui rebondit.
 // Plus le rang monte, plus elle brille : gris -> bronze -> argent -> or -> traînée d'étoiles -> clignotement arc-en-ciel.
 const tier = 8 - Math.max(0, LEVELS.indexOf(rank)); // 0 = C ... 8 = S
-const SX = 410, SY = 98;
+const SX = 427, SY = 98; // SX = abscisse du séparateur de droite de la carte streak (assets/streak.svg)
+const STAR_SCALE = 1.22; // taille de l'étoile et de tous ses effets
 const TIERS = [
   { fill: "#9aa0a6", edge: "#5f6368" }, // C
   { fill: "#cf8a4e", edge: "#7a4a22" }, // C+
@@ -352,8 +353,8 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
 </defs>
 <text class="title" x="25" y="35">${esc(LOGIN)} Github Stats :</text>
 ${rows.map(([l, v], i) => `<text class="lbl" x="25" y="${66 + i * 22}">${esc(l)}</text><text class="val" x="245" y="${66 + i * 22}">${v ?? "n/a"}</text>`).join("\n")}
-${star}
-<text class="cap" x="410" y="160" text-anchor="middle">Rank ${rank}</text>
+<g transform="translate(${SX} ${SY}) scale(${STAR_SCALE}) translate(${-SX} ${-SY})">${star}</g>
+<text class="cap" x="${SX}" y="164" text-anchor="middle">Rank ${rank}</text>
 </svg>
 `;
 
