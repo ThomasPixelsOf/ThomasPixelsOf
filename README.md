@@ -47,4 +47,5 @@
   <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com/?user=thomaspixelsof&hide_border=true&background=00000000&ring=58a6ff&fire=58a6ff&currStreakNum=c9d1d9&sideNums=c9d1d9&currStreakLabel=58a6ff&sideLabels=c9d1d9&dates=8b949e">
   <img alt="GitHub streak" src="https://streak-stats.demolab.com/?user=thomaspixelsof&hide_border=true&background=00000000&ring=2f80ed&fire=2f80ed&currStreakNum=434d58&sideNums=434d58&currStreakLabel=2f80ed&sideLabels=434d58&dates=6e7781">
 </picture><br/>
+
 ![](metrics.plugin.languages.svg)
