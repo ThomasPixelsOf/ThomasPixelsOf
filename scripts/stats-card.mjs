@@ -221,11 +221,11 @@ const sparkle = (x, y, delay, big = 1) =>
   `<path class="tw" style="animation-delay:-${delay}s" transform="translate(${x} ${y}) scale(${big})" d="M0,-5 L1.2,-1.2 L5,0 L1.2,1.2 L0,5 L-1.2,1.2 L-5,0 L-1.2,-1.2Z" fill="#fff"/>`;
 
 // Style de l'étoile (mêmes animations dans tous les cas : rebond, étincelles, traînée, dégradé qui tourne) :
-//   "kirby"      : version actuelle, halo rond derrière l'étoile
-//   "glow-shape" : le halo épouse la forme de l'étoile
+//   "kirby"      : halo rond derrière l'étoile
+//   "glow-shape" : le halo épouse la forme de l'étoile (version actuelle du profil)
 //   "sticker"    : autocollant façon Paper Mario Sticker Star (bordure blanche découpée, ombre portée, reflet brillant)
 //   "sticker-foil": autocollant brillant à feuille holographique (reflets pastel, balayage de lumière, reflet bombé)
-const STAR_STYLE = process.env.STAR_STYLE || "kirby";
+const STAR_STYLE = process.env.STAR_STYLE || "glow-shape"; // style utilisé sur le profil
 const POLY = starPts(SX, SY, 31, 15);
 let star = "";
 if (STAR_STYLE === "kirby" && tier >= 2) star += `<circle class="${tier >= 6 ? "gl" : ""}" cx="${SX}" cy="${SY}" r="${26 + tier * 1.5}" fill="${GLOW}" opacity="${(0.12 + tier * 0.035).toFixed(2)}" filter="url(#sb)"/>`;
