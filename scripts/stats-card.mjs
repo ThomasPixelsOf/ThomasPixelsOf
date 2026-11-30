@@ -220,8 +220,14 @@ const starPts = (cx, cy, ro, ri) =>
 const sparkle = (x, y, delay, big = 1) =>
   `<path class="tw" style="animation-delay:-${delay}s" transform="translate(${x} ${y}) scale(${big})" d="M0,-5 L1.2,-1.2 L5,0 L1.2,1.2 L0,5 L-1.2,1.2 L-5,0 L-1.2,-1.2Z" fill="#fff"/>`;
 
+// Style de l'étoile (mêmes animations dans tous les cas : rebond, étincelles, traînée, dégradé qui tourne) :
+//   "kirby"      : version actuelle, halo rond derrière l'étoile
+//   "glow-shape" : le halo épouse la forme de l'étoile
+//   "sticker"    : autocollant façon Paper Mario Sticker Star (bordure blanche découpée, ombre portée, reflet brillant)
+const STAR_STYLE = process.env.STAR_STYLE || "kirby";
+const POLY = starPts(SX, SY, 31, 15);
 let star = "";
-if (tier >= 2) star += `<circle class="${tier >= 6 ? "gl" : ""}" cx="${SX}" cy="${SY}" r="${26 + tier * 1.5}" fill="${GLOW}" opacity="${(0.12 + tier * 0.035).toFixed(2)}" filter="url(#sb)"/>`;
+if (STAR_STYLE === "kirby" && tier >= 2) star += `<circle class="${tier >= 6 ? "gl" : ""}" cx="${SX}" cy="${SY}" r="${26 + tier * 1.5}" fill="${GLOW}" opacity="${(0.12 + tier * 0.035).toFixed(2)}" filter="url(#sb)"/>`;
 if (tier >= 7) {
   // traînée de petites étoiles qui s'échappent derrière la grande (comme la Warp Star)
   const n = tier === 8 ? 6 : 4;
@@ -231,10 +237,28 @@ if (tier >= 7) {
     star += `<polygon class="tr" style="animation-delay:-${(i * 0.31).toFixed(2)}s" points="${starPts(SX - 12, SY + dy, 6, 2.6)}" fill="${col}"/>`;
   }
 }
-const body =
-  `<polygon points="${starPts(SX, SY, 31, 15)}" fill="url(#sg)" stroke="${T.edge}" stroke-width="6" stroke-linejoin="round"/>` +
+let body =
+  `<polygon points="${POLY}" fill="url(#sg)" stroke="${T.edge}" stroke-width="6" stroke-linejoin="round"/>` +
   (tier >= 2 ? `<ellipse cx="${SX - 9}" cy="${SY - 9}" rx="3.2" ry="6.5" transform="rotate(-38 ${SX - 9} ${SY - 9})" fill="#fff" opacity="0.8"/>` : "") +
   (tier >= 3 ? `<circle cx="${SX - 16}" cy="${SY + 1}" r="1.6" fill="#fff" opacity="0.8"/>` : "");
+if (STAR_STYLE === "glow-shape" && tier >= 1) {
+  // deux halos qui suivent le contour exact de l'étoile (un large et doux, un serré et plus vif), et rebondissent avec elle
+  body =
+    `<polygon class="${tier >= 6 ? "gl" : ""}" points="${POLY}" fill="${GLOW}" stroke="${GLOW}" stroke-width="${8 + tier * 1.5}" stroke-linejoin="round" opacity="${(0.25 + tier * 0.05).toFixed(2)}" filter="url(#sb)"/>` +
+    `<polygon points="${POLY}" fill="${GLOW}" stroke="${GLOW}" stroke-width="${3 + tier * 0.5}" stroke-linejoin="round" opacity="${(0.3 + tier * 0.05).toFixed(2)}" filter="url(#sb2)"/>` +
+    body;
+}
+if (STAR_STYLE === "sticker") {
+  // autocollant : ombre portée, bordure blanche découpée autour de la forme, fin liseré de papier, face colorée, reflet brillant
+  body =
+    `<polygon points="${POLY}" transform="translate(2 4)" fill="#000" stroke="#000" stroke-width="14" stroke-linejoin="round" opacity="0.38" filter="url(#sb2)"/>` +
+    `<polygon points="${POLY}" fill="#d6d9e1" stroke="#d6d9e1" stroke-width="15.6" stroke-linejoin="round"/>` +
+    `<polygon points="${POLY}" fill="#ffffff" stroke="#ffffff" stroke-width="14" stroke-linejoin="round"/>` +
+    `<polygon points="${POLY}" fill="url(#sg)" stroke="${T.edge}" stroke-width="3" stroke-linejoin="round"/>` +
+    `<clipPath id="sc"><polygon points="${POLY}"/></clipPath>` +
+    `<g clip-path="url(#sc)"><rect x="${SX - 44}" y="${SY - 30}" width="88" height="14" fill="#fff" opacity="0.32" transform="rotate(-35 ${SX} ${SY})"/><rect x="${SX - 44}" y="${SY - 10}" width="88" height="5" fill="#fff" opacity="0.2" transform="rotate(-35 ${SX} ${SY})"/></g>` +
+    (tier >= 2 ? `<ellipse cx="${SX - 9}" cy="${SY - 9}" rx="2.8" ry="5.5" transform="rotate(-38 ${SX - 9} ${SY - 9})" fill="#fff" opacity="0.85"/>` : "");
+}
 star += `<g class="${tier >= 4 ? (tier >= 7 ? "bounce fast" : "bounce") : ""}">${body}</g>`;
 if (tier >= 6) {
   const spots = [[-38, -24], [40, -20], [-34, 28], [38, 30]].slice(0, tier - 4);
@@ -265,6 +289,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
 <defs>
   ${starGradient}
   <filter id="sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="sb2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
   <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
 </defs>
 <text class="title" x="25" y="35">${esc(LOGIN)} Github Stats :</text>
