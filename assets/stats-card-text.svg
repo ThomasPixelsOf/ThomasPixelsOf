@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="355" height="195" viewBox="0 0 355 195" font-family="Segoe UI, Ubuntu, Sans-Serif">
-<!-- personal rank A: score 0.73, 7 active 30-day windows of 16 | diagnostic: commits visible month/year/all = 194/368/368; hidden private contributions month/year/all = 0/391/391 (commit totals marked ~ include them: the token cannot itemize private contributions); public commits outside own repos (orgs, others) month/year/all = 0/131/131 -->
+<!-- personal rank A: score 0.73, 7 active 30-day windows of 16 | diagnostic: commits visible month/year/all = 195/369/369; hidden private contributions month/year/all = 0/391/391 (commit totals marked ~ include them: the token cannot itemize private contributions); public commits outside own repos (orgs, others) month/year/all = 0/131/131 [SEARCH FAILED, totals are incomplete] -->
 <style>
   text{fill:#434d58}
   .title{font-size:18px;font-weight:600;fill:#8250df}
@@ -26,9 +26,9 @@
   <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
 </defs>
 <text class="title" x="25" y="35">ThomasPixelsOf Github Stats :</text>
-<text class="lbl" x="25" y="66">Total Commits (this month):</text><text class="val" x="245" y="66">194</text>
-<text class="lbl" x="25" y="88">Total Commits (last year):</text><text class="val" x="245" y="88">~759</text>
-<text class="lbl" x="25" y="110">Total Commits (all time):</text><text class="val" x="245" y="110">~759</text>
+<text class="lbl" x="25" y="66">Total Commits (this month):</text><text class="val" x="245" y="66">195</text>
+<text class="lbl" x="25" y="88">Total Commits (last year):</text><text class="val" x="245" y="88">~760</text>
+<text class="lbl" x="25" y="110">Total Commits (all time):</text><text class="val" x="245" y="110">~760</text>
 <text class="lbl" x="25" y="132">Total PRs:</text><text class="val" x="245" y="132">0</text>
 <text class="lbl" x="25" y="154">Total Issues:</text><text class="val" x="245" y="154">7</text>
 <text class="lbl" x="25" y="176">Contributed to (last year):</text><text class="val" x="245" y="176">5</text>
