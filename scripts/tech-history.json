@@ -8,6 +8,12 @@
   "Bun": {
     "firstSeen": "2026-10-21"
   },
+  "Claude Code": {
+    "firstSeen": "2026-11-30"
+  },
+  "Electron Builder": {
+    "firstSeen": "2026-11-30"
+  },
   "Electron.js": {
     "firstSeen": "2026-10-21"
   },
@@ -59,16 +65,25 @@
   "Vitest": {
     "firstSeen": "2026-11-30"
   },
+  "WGSL": {
+    "firstSeen": "2026-11-30"
+  },
   "bcrypt": {
     "firstSeen": "2026-11-30"
   },
   "happy-dom": {
     "firstSeen": "2026-11-30"
   },
+  "jsdom": {
+    "firstSeen": "2026-11-30"
+  },
   "otplib": {
     "firstSeen": "2026-11-30"
   },
   "systemd": {
+    "firstSeen": "2026-11-30"
+  },
+  "wgpu": {
     "firstSeen": "2026-11-30"
   }
 }
