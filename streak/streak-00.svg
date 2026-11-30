@@ -24,7 +24,7 @@
 <text class="lbl" x="106" y="104" text-anchor="middle">Total Contributions</text>
 <text class="sub m" x="106" y="123" text-anchor="middle">Aug 11, 2025 - Present</text>
 <text class="sub m" x="106" y="154" text-anchor="middle">This year · <tspan class="s">700</tspan></text>
-<text class="sub m" x="106" y="174" text-anchor="middle">November · <tspan class="s">89</tspan></text>
+<text class="sub m" x="106" y="174" text-anchor="middle">This month · <tspan class="s">89</tspan></text>
 
 <defs><radialGradient id="haloc"><stop offset="0.55" stop-color="#6e7781" stop-opacity="0.28"/><stop offset="1" stop-color="#6e7781" stop-opacity="0"/></radialGradient></defs><g class=""><g filter="url(#soft)"></g><circle cx="320" cy="100" r="40" fill="none" stroke="#6e7781" stroke-width="5"/></g><text class="big" x="320" y="110" text-anchor="middle" style="font-size:32px">0</text><text class="lbl" x="320" y="173" text-anchor="middle" style="font-weight:600;fill:#6e7781">Current Streak</text><text class="sub m" x="320" y="192" text-anchor="middle">-</text>
 <defs><radialGradient id="halob"><stop offset="0.55" stop-color="#6e7781" stop-opacity="0.28"/><stop offset="1" stop-color="#6e7781" stop-opacity="0"/></radialGradient></defs><g class=""><g filter="url(#soft)"></g><circle cx="534" cy="100" r="40" fill="none" stroke="#6e7781" stroke-width="5"/></g><text class="big" x="534" y="110" text-anchor="middle" style="font-size:32px">0</text><text class="lbl" x="534" y="173" text-anchor="middle" style="font-weight:600;fill:#6e7781">Longest Streak</text><text class="sub m" x="534" y="192" text-anchor="middle">-</text>

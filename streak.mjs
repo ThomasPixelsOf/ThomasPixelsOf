@@ -189,7 +189,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
 <text class="lbl" x="106" y="104" text-anchor="middle">Total Contributions</text>
 <text class="sub m" x="106" y="123" text-anchor="middle">${fmt(data.since, true)} - Present</text>
 <text class="sub m" x="106" y="154" text-anchor="middle">This year · <tspan class="s">${data.year}</tspan></text>
-<text class="sub m" x="106" y="174" text-anchor="middle">${data.monthName} · <tspan class="s">${data.month}</tspan></text>
+<text class="sub m" x="106" y="174" text-anchor="middle">This month · <tspan class="s">${data.month}</tspan></text>
 
 ${ring(320, data.cur.len, "Current Streak", data.cur, "c")}
 ${ring(534, data.best.len, "Longest Streak", data.best, "b")}

@@ -89,37 +89,54 @@ const rows = [
   ["Total Issues:", d.issues],
   ["Contributed to (last year):", d.contributed],
 ];
-const RC = 2 * Math.PI * 38;
-const arc = (Math.max(2, 100 - percentile) / 100) * RC;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-// ---- Etoile de rang : plus le rang monte, plus elle brille (gris -> bronze -> argent -> or -> arc-en-ciel anime) ----
+// ---- Etoile de rang, façon Warp Star de Kirby : arrondie, contour épais, reflet, qui rebondit.
+// Plus le rang monte, plus elle brille : gris -> bronze -> argent -> or -> traînée d'étoiles -> clignotement arc-en-ciel.
 const tier = 8 - Math.max(0, LEVELS.indexOf(rank)); // 0 = C ... 8 = S
-const SX = 395, SY = 105;
-const TIER_FILL = ["none", "#a0714a", "#cd7f32", "#c0c0c0", "#e8e8f0", "#ffd700", "#ffc107", "#ffb000", "url(#sg)"];
-const GLOW = tier === 8 ? "#ff6bd6" : tier >= 5 ? "#ffd700" : tier >= 3 ? "#d0d0e0" : "#cd7f32";
-const pt = (r, a) => `${(SX + r * Math.cos(a)).toFixed(2)},${(SY + r * Math.sin(a)).toFixed(2)}`;
-const starPoints = Array.from({ length: 10 }, (_, i) => pt(i % 2 ? 8.5 : 19, (Math.PI / 5) * i - Math.PI / 2)).join(" ");
-const sparkle = (x, y, delay) =>
-  `<path class="tw" style="animation-delay:-${delay}s" transform="translate(${x} ${y})" d="M0,-4.5 L1.1,-1.1 L4.5,0 L1.1,1.1 L0,4.5 L-1.1,1.1 L-4.5,0 L-1.1,-1.1Z" fill="#fff"/>`;
+const SX = 410, SY = 98;
+const TIERS = [
+  { fill: "#9aa0a6", edge: "#5f6368" }, // C
+  { fill: "#cf8a4e", edge: "#7a4a22" }, // C+
+  { fill: "#e09a52", edge: "#8a5222" }, // B-
+  { fill: "#d5d9e0", edge: "#7b8494" }, // B
+  { fill: "#f2f4fa", edge: "#8a93a8" }, // B+
+  { fill: "#ffd23f", edge: "#b8741a" }, // A-
+  { fill: "#ffd23f", edge: "#b8741a" }, // A
+  { fill: "url(#gd)", edge: "#a85d10" }, // A+
+  { fill: "#ff3b30", edge: "#3b2a6b" }, // S (la couleur clignote)
+];
+const T = TIERS[tier];
+const GLOW = tier === 8 ? "#ff7bd8" : tier >= 5 ? "#ffd23f" : tier >= 3 ? "#dfe4f0" : "#cf8a4e";
+const starPts = (cx, cy, ro, ri) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const a = (Math.PI / 5) * i - Math.PI / 2;
+    const r = i % 2 ? ri : ro;
+    return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
+  }).join(" ");
+const sparkle = (x, y, delay, big = 1) =>
+  `<path class="tw" style="animation-delay:-${delay}s" transform="translate(${x} ${y}) scale(${big})" d="M0,-5 L1.2,-1.2 L5,0 L1.2,1.2 L0,5 L-1.2,1.2 L-5,0 L-1.2,-1.2Z" fill="#fff"/>`;
 
 let star = "";
-if (tier >= 2) star += `<circle cx="${SX}" cy="${SY}" r="${14 + tier * 1.6}" fill="${GLOW}" opacity="${(0.1 + tier * 0.04).toFixed(2)}" filter="url(#sb)"/>`;
+if (tier >= 2) star += `<circle class="${tier >= 6 ? "gl" : ""}" cx="${SX}" cy="${SY}" r="${26 + tier * 1.5}" fill="${GLOW}" opacity="${(0.12 + tier * 0.035).toFixed(2)}" filter="url(#sb)"/>`;
 if (tier >= 7) {
-  // rayons qui tournent lentement
-  star += `<g class="spin">` + Array.from({ length: 12 }, (_, i) => {
-    const a = (Math.PI / 6) * i;
-    return `<line x1="${(SX + 24 * Math.cos(a)).toFixed(1)}" y1="${(SY + 24 * Math.sin(a)).toFixed(1)}" x2="${(SX + 31 * Math.cos(a)).toFixed(1)}" y2="${(SY + 31 * Math.sin(a)).toFixed(1)}" stroke="${GLOW}" stroke-width="2" stroke-linecap="round" opacity="0.75"/>`;
-  }).join("") + `</g>`;
+  // traînée de petites étoiles qui s'échappent derrière la grande (comme la Warp Star)
+  const n = tier === 8 ? 6 : 4;
+  for (let i = 0; i < n; i++) {
+    const col = tier === 8 ? `hsl(${Math.round((360 * i) / n)} 95% 60%)` : i % 2 ? "#fff3b0" : "#ffd23f";
+    const dy = [10, -8, 18, 2, -16, 14][i];
+    star += `<polygon class="tr" style="animation-delay:-${(i * 0.31).toFixed(2)}s" points="${starPts(SX - 12, SY + dy, 6, 2.6)}" fill="${col}"/>`;
+  }
 }
-star += `<polygon class="${tier >= 4 ? "pulse" : ""}" points="${starPoints}" fill="${TIER_FILL[tier]}" stroke="${tier === 0 ? "#6e7781" : "rgba(0,0,0,0.35)"}" stroke-width="${tier === 0 ? 2 : 1}" stroke-linejoin="round"/>`;
+const body =
+  `<polygon points="${starPts(SX, SY, 31, 15)}" fill="${tier === 8 ? "#ff3b30" : T.fill}" stroke="${T.edge}" stroke-width="6" stroke-linejoin="round" class="${tier === 8 ? "flash" : ""}"/>` +
+  (tier >= 2 ? `<ellipse cx="${SX - 9}" cy="${SY - 9}" rx="3.2" ry="6.5" transform="rotate(-38 ${SX - 9} ${SY - 9})" fill="#fff" opacity="0.8"/>` : "") +
+  (tier >= 3 ? `<circle cx="${SX - 16}" cy="${SY + 1}" r="1.6" fill="#fff" opacity="0.8"/>` : "");
+star += `<g class="${tier >= 4 ? (tier >= 7 ? "bounce fast" : "bounce") : ""}">${body}</g>`;
 if (tier >= 6) {
-  // etincelles qui scintillent autour de l'etoile (2 a 4 selon le rang)
-  const spots = [[-23, -14], [24, -10], [-19, 17], [21, 18]].slice(0, tier - 4);
-  spots.forEach(([dx, dy], i) => (star += sparkle(SX + dx, SY + dy, i * 0.45)));
+  const spots = [[-38, -24], [40, -20], [-34, 28], [38, 30]].slice(0, tier - 4);
+  spots.forEach(([dx, dy], i) => (star += sparkle(SX + dx, SY + dy, i * 0.45, tier === 8 ? 1.3 : 1)));
 }
-if (tier === 8) star += `<g class="orb"><circle cx="${SX + 30}" cy="${SY}" r="2.4" fill="#fff"/><circle cx="${SX - 30}" cy="${SY}" r="1.8" fill="#fff" opacity="0.8"/></g>`;
-if (tier === 8) star = `<g class="hue">${star}</g>`;
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Ubuntu, Sans-Serif">
 <style>
@@ -127,30 +144,28 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   .title{font-size:18px;font-weight:600;fill:#8250df}
   .lbl{font-size:14px;font-weight:600}
   .val{font-size:14px;font-weight:700}
-  .track{stroke:#d0d7de}
-  .ring{stroke:#8250df}
   .cap{font-size:12px;fill:#6e7781}
-  .pulse{transform-box:fill-box;transform-origin:center;animation:pl 1.8s ease-in-out infinite}
-  @keyframes pl{50%{transform:scale(1.1)}}
-  .spin{transform-origin:${SX}px ${SY}px;animation:sp 12s linear infinite}
-  .orb{transform-origin:${SX}px ${SY}px;animation:sp 3.5s linear infinite}
-  @keyframes sp{to{transform:rotate(360deg)}}
-  .tw{transform-box:fill-box;transform-origin:center;animation:tw 1.6s ease-in-out infinite}
-  @keyframes tw{0%,100%{opacity:.15;transform:scale(.5)}50%{opacity:1;transform:scale(1.2)}}
-  .hue{animation:hu 5s linear infinite}
-  @keyframes hu{to{filter:hue-rotate(360deg)}}
-  @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.title{fill:#a371f7}.track{stroke:#30363d}.ring{stroke:#a371f7}.cap{fill:#8b949e}}
+  .bounce{transform-box:fill-box;transform-origin:center;animation:bo 1.5s ease-in-out infinite}
+  .bounce.fast{animation-duration:0.9s}
+  @keyframes bo{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-6px) rotate(5deg)}}
+  .gl{transform-box:fill-box;transform-origin:center;animation:gl 1.6s ease-in-out infinite}
+  @keyframes gl{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:.8;transform:scale(1.15)}}
+  .tw{transform-box:fill-box;transform-origin:center;animation:tw 1.5s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.1;transform:scale(.4)}50%{opacity:1;transform:scale(1.25)}}
+  .tr{transform-box:fill-box;transform-origin:center;animation:tr 1.9s ease-out infinite}
+  @keyframes tr{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(-40px,16px) scale(.3) rotate(120deg)}}
+  .flash{animation:fa 1.1s linear infinite}
+  @keyframes fa{0%{fill:#ff3b30}17%{fill:#ffd60a}33%{fill:#34c759}50%{fill:#5ac8fa}67%{fill:#0a84ff}83%{fill:#bf5af2}100%{fill:#ff3b30}}
+  @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.title{fill:#a371f7}.cap{fill:#8b949e}}
 </style>
 <defs>
-  <filter id="sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
-  <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b30"/><stop offset="0.25" stop-color="#ffd60a"/><stop offset="0.5" stop-color="#34c759"/><stop offset="0.75" stop-color="#0a84ff"/><stop offset="1" stop-color="#bf5af2"/></linearGradient>
+  <filter id="sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
 </defs>
 <text class="title" x="25" y="35">${esc(LOGIN)} Github Stats :</text>
 ${rows.map(([l, v], i) => `<text class="lbl" x="25" y="${72 + i * 25}">${esc(l)}</text><text class="val" x="245" y="${72 + i * 25}">${v}</text>`).join("\n")}
-<circle class="track" cx="395" cy="105" r="38" fill="none" stroke-width="6"/>
-<circle class="ring" cx="395" cy="105" r="38" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${RC.toFixed(1)}" transform="rotate(-90 395 105)"/>
 ${star}
-<text class="cap" x="395" y="166" text-anchor="middle">Rank ${rank}</text>
+<text class="cap" x="410" y="160" text-anchor="middle">Rank ${rank}</text>
 </svg>
 `;
 
