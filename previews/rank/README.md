@@ -10,7 +10,7 @@ Toutes les versions du design du rang, de la première (01) à la dernière (07)
 | 04 | Étoile Kirby dégradé : version actuellement sur le profil, même étoile avec des dégradés de couleur (arc-en-ciel qui tourne pour S) |
 | 05 | Glow qui épouse la forme : même étoile dégradée, mais le halo suit exactement le contour de l'étoile |
 | 06 | Sticker Paper Mario : même étoile en autocollant (bordure blanche découpée, ombre portée, reflet brillant) |
-| 07 | Sticker holographique : autocollant brillant façon Sticker Star (feuille aux reflets pastel qui se déplacent, balayage de lumière coloré, reflet bombé, sticker incliné) |
+| 07 | Sticker holographique : autocollant brillant façon Sticker Star (couleurs franches, reflets holographiques discrets, balayage de lumière de la couleur de l'étoile, reflet bombé, sticker incliné) |
 
 | Rang | 01 | 02 | 03 | 04 | 05 | 06 | 07 |
 |---|---|---|---|---|---|---|---|

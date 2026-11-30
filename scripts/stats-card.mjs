@@ -261,17 +261,38 @@ if (STAR_STYLE === "sticker") {
     (tier >= 2 ? `<ellipse cx="${SX - 9}" cy="${SY - 9}" rx="2.8" ry="5.5" transform="rotate(-38 ${SX - 9} ${SY - 9})" fill="#fff" opacity="0.85"/>` : "");
 }
 if (STAR_STYLE === "sticker-foil") {
-  // Autocollant brillant façon Sticker Star : feuille holographique aux reflets pastel qui se déplacent, balayage de lumière,
-  // reflet bombé de plastique, bordure blanche découpée un peu inclinée, ombre portée. Plus le rang monte, plus il brille.
-  const foilOp = tier < 3 ? 0 : 0.07 + 0.022 * tier; // la brillance holographique apparaît à partir de B
-  const tint = ["#ff9ad5", "#ffe27a", "#7affc7", "#7ac8ff", "#c59bff"];
-  const glints = tier >= 5 ? [[-24, -22, "#7ac8ff", 1.1], [26, -6, "#ff9ad5", 0.9], [6, 27, "#ffe27a", 1]] : [];
-  const glint = ([dx, dy, col, sc], i) =>
-    `<path class="tw" style="animation-delay:-${(i * 0.5).toFixed(2)}s" transform="translate(${SX + dx} ${SY + dy}) scale(${sc})" d="M0,-6 L1.4,-1.4 L6,0 L1.4,1.4 L0,6 L-1.4,1.4 L-6,0 L-1.4,-1.4Z" fill="#fff" stroke="${col}" stroke-width="1.2"/>`;
+  // Autocollant brillant façon Sticker Star : couleurs franches, feuille holographique discrète, balayage de lumière de la couleur de
+  // l'étoile, reflet bombé de plastique, bordure blanche découpée un peu inclinée, ombre portée. Plus le rang monte, plus il brille.
+  const mixHex = (hex, t) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const m = (v) => Math.round(v + (255 - v) * t).toString(16).padStart(2, "0");
+    return `#${m(r)}${m(g)}${m(b)}`;
+  };
+  // couleurs franches (plus saturées que la version Kirby) pour que l'autocollant ne paraisse pas délavé
+  const SAT = [
+    ["#b9c0c8", "#6f7882"], // C
+    ["#f0a14e", "#a4501a"], // C+
+    ["#ffaa4d", "#c4601a"], // B-
+    ["#eef3ff", "#8fa4d4"], // B
+    ["#ffffff", "#bdd0ff", "#7f9bea"], // B+
+    ["#ffe94d", "#ffbf00", "#ff8c00"], // A-
+    ["#fff05a", "#ffc400", "#ff7a00"], // A
+    ["#ffe14d", "#ff9500", "#ff4d00"], // A+
+    ["#ff2d55", "#ffd60a", "#30d158", "#0a84ff", "#bf5af2"], // S
+  ];
+  const stops = SAT[tier];
+  const base = stops[Math.floor(stops.length / 2)]; // couleur dominante de l'étoile : le reflet de lumière la reprend
+  const glintCol = tier === 8 ? "#ffffff" : mixHex(base, 0.55);
+  const foilOp = tier < 3 ? 0 : 0.05 + 0.02 * tier; // la brillance holographique apparaît à partir de B, discrète pour ne pas délaver
+  const tint = ["#ff3d9a", "#ffc400", "#00e08a", "#00a8ff", "#9b5cff"];
+  const glints = tier >= 5 ? [[-24, -22, 1.1], [26, -6, 0.9], [6, 27, 1]] : [];
+  const glint = ([dx, dy, sc], i) =>
+    `<path class="tw" style="animation-delay:-${(i * 0.5).toFixed(2)}s" transform="translate(${SX + dx} ${SY + dy}) scale(${sc})" d="M0,-6 L1.4,-1.4 L6,0 L1.4,1.4 L0,6 L-1.4,1.4 L-6,0 L-1.4,-1.4Z" fill="#fff" stroke="${base}" stroke-width="1.2"/>`;
   body =
     `<defs>` +
+    `<linearGradient id="sgf" x1="0" y1="0" x2="1" y2="1">${stops.map((c, i) => `<stop offset="${(i / (stops.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join("")}${tier === 8 ? `<animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="3s" repeatCount="indefinite"/>` : ""}</linearGradient>` +
     `<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">${tint.map((c, i) => `<stop offset="${(i / 4).toFixed(2)}" stop-color="${c}"/>`).join("")}<animateTransform attributeName="gradientTransform" type="translate" values="-0.45 -0.45;0.45 0.45;-0.45 -0.45" dur="4.5s" repeatCount="indefinite"/></linearGradient>` +
-    `<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.25" stop-color="#ff9ad5" stop-opacity="0.6"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.95"/><stop offset="0.75" stop-color="#7ac8ff" stop-opacity="0.6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${glintCol}" stop-opacity="0"/><stop offset="0.3" stop-color="${glintCol}" stop-opacity="0.65"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.9"/><stop offset="0.7" stop-color="${glintCol}" stop-opacity="0.65"/><stop offset="1" stop-color="${glintCol}" stop-opacity="0"/></linearGradient>` +
     `<linearGradient id="bd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6ebf4"/></linearGradient>` +
     `<clipPath id="sc"><polygon points="${POLY}"/></clipPath>` +
     `</defs>` +
@@ -279,10 +300,10 @@ if (STAR_STYLE === "sticker-foil") {
     `<polygon points="${POLY}" transform="translate(2.5 4.5)" fill="#000" stroke="#000" stroke-width="14" stroke-linejoin="round" opacity="0.4" filter="url(#sb2)"/>` +
     `<polygon points="${POLY}" fill="#cfd4de" stroke="#cfd4de" stroke-width="15.8" stroke-linejoin="round"/>` +
     `<polygon points="${POLY}" fill="url(#bd)" stroke="url(#bd)" stroke-width="14" stroke-linejoin="round"/>` +
-    `<polygon points="${POLY}" fill="url(#sg)" stroke="${T.edge}" stroke-width="3.2" stroke-linejoin="round"/>` +
+    `<polygon points="${POLY}" fill="url(#sgf)" stroke="${T.edge}" stroke-width="3.2" stroke-linejoin="round"/>` +
     (foilOp ? `<g clip-path="url(#sc)"><rect x="${SX - 45}" y="${SY - 45}" width="90" height="90" fill="url(#foil)" opacity="${foilOp.toFixed(2)}"/></g>` : "") +
-    (tier >= 2 ? `<g clip-path="url(#sc)"><ellipse cx="${SX - 9}" cy="${SY - 10}" rx="15" ry="8" transform="rotate(-40 ${SX - 9} ${SY - 10})" fill="#fff" opacity="0.42"/><ellipse cx="${SX - 12}" cy="${SY - 13}" rx="3" ry="5.5" transform="rotate(-38 ${SX - 12} ${SY - 13})" fill="#fff" opacity="0.9"/></g>` : "") +
-    (tier >= 4 ? `<g clip-path="url(#sc)"><g transform="rotate(28 ${SX} ${SY})"><rect x="${SX - 15}" y="${SY - 48}" width="30" height="96" fill="url(#sweep)" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="-55 0;55 0;55 0" keyTimes="0;0.5;1" dur="3.4s" repeatCount="indefinite"/></rect></g></g>` : "") +
+    (tier >= 2 ? `<g clip-path="url(#sc)"><ellipse cx="${SX - 9}" cy="${SY - 10}" rx="15" ry="8" transform="rotate(-40 ${SX - 9} ${SY - 10})" fill="#fff" opacity="0.3"/><ellipse cx="${SX - 12}" cy="${SY - 13}" rx="3" ry="5.5" transform="rotate(-38 ${SX - 12} ${SY - 13})" fill="#fff" opacity="0.85"/></g>` : "") +
+    (tier >= 4 ? `<g clip-path="url(#sc)"><g transform="rotate(28 ${SX} ${SY})"><rect x="${SX - 15}" y="${SY - 48}" width="30" height="96" fill="url(#sweep)" opacity="0.9"><animateTransform attributeName="transform" type="translate" values="-55 0;55 0;55 0" keyTimes="0;0.5;1" dur="3.4s" repeatCount="indefinite"/></rect></g></g>` : "") +
     glints.map(glint).join("") +
     `</g>`;
 }
