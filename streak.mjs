@@ -1,6 +1,6 @@
 // Génère streak.svg : carte "Current Streak" avec un anneau dont la couleur dépend de la série
 // (vert -> rouge foncé sur 9 jours) et des flammes animées autour du cercle.
-// Node 20+, aucune dépendance. Variable d'environnement : GH_STATS_TOKEN (lecture des contributions).
+// Node 20+, aucune dépendance. Aucun token requis (calendrier public du profil).
 // Aperçu sans réseau : STREAK_DEMO=5 STREAK_OUT=/chemin/demo.svg node streak.mjs
 
 import { writeFileSync } from "node:fs";
@@ -32,41 +32,48 @@ const fmt = (iso, withYear = false) => {
 };
 const range = (a, b) => (a === b ? fmt(a) : `${fmt(a)} - ${fmt(b)}`);
 
-async function gql(query, variables) {
-  const res = await fetch("https://api.github.com/graphql", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${TOKEN}`, "User-Agent": "profile-streak", "Content-Type": "application/json" },
-    body: JSON.stringify({ query, variables }),
+// Source des données : le calendrier PUBLIC du profil (github.com/users/<login>/contributions), celui que tout le monde voit.
+// Il inclut les contributions privées (si l'option du profil est activée), contrairement à l'API avec un token limité.
+async function created() {
+  const headers = { "User-Agent": "profile-streak", ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}) };
+  const res = await fetch(`https://api.github.com/users/${LOGIN}`, { headers });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur /users/${LOGIN}`);
+  return new Date((await res.json()).created_at);
+}
+
+async function yearDays(year) {
+  const res = await fetch(`https://github.com/users/${LOGIN}/contributions?from=${year}-01-01&to=${year}-12-31`, {
+    headers: { "User-Agent": "profile-streak" },
   });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur graphql`);
-  const json = await res.json();
-  if (json.errors) throw new Error(`GraphQL : ${JSON.stringify(json.errors).slice(0, 300)}`);
-  return json.data;
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur le calendrier ${year}`);
+  const html = await res.text();
+  const dateOf = new Map();
+  for (const m of html.matchAll(/data-date="(\d{4}-\d{2}-\d{2})"[^>]*?id="(contribution-day-component-[\d-]+)"/g)) dateOf.set(m[2], m[1]);
+  const out = [];
+  for (const m of html.matchAll(/<tool-tip[^>]*?for="(contribution-day-component-[\d-]+)"[^>]*>\s*([^<]*?)\s*<\/tool-tip>/g)) {
+    const date = dateOf.get(m[1]);
+    if (!date) continue;
+    const num = /^([\d,]+) contribution/.exec(m[2]);
+    out.push({ date, count: num ? Number(num[1].replace(/,/g, "")) : 0 });
+  }
+  if (!out.length) throw new Error(`calendrier ${year} illisible : le format de la page GitHub a peut-etre change`);
+  return out;
 }
 
 async function loadDays() {
-  if (!TOKEN) throw new Error("GH_STATS_TOKEN manquant");
-  const q = `query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){createdAt
-    contributionsCollection(from:$from,to:$to){contributionCalendar{totalContributions
-    weeks{contributionDays{date contributionCount}}}}}}`;
-  const first = await gql(`query($l:String!){user(login:$l){createdAt}}`, { l: LOGIN });
-  const created = new Date(first.user.createdAt);
+  const start = await created();
   const now = new Date();
-  const days = [];
-  let total = 0;
-  for (let y = created.getUTCFullYear(); y <= now.getUTCFullYear(); y++) {
-    const from = new Date(Math.max(created.getTime(), Date.UTC(y, 0, 1)));
-    const to = new Date(Math.min(now.getTime(), Date.UTC(y, 11, 31, 23, 59, 59)));
-    const d = await gql(q, { login: LOGIN, from: from.toISOString(), to: to.toISOString() });
-    const cal = d.user.contributionsCollection.contributionCalendar;
-    total += cal.totalContributions;
-    for (const w of cal.weeks) for (const day of w.contributionDays) days.push({ date: day.date, count: day.contributionCount });
-  }
-  // une même date peut apparaitre à la jonction de deux années : on garde la plus grande valeur
+  const today = now.toISOString().slice(0, 10);
   const byDate = new Map();
-  for (const d of days) byDate.set(d.date, Math.max(byDate.get(d.date) || 0, d.count));
-  const sorted = [...byDate].map(([date, count]) => ({ date, count })).sort((a, b) => a.date.localeCompare(b.date));
-  return { days: sorted.filter((d) => d.date <= now.toISOString().slice(0, 10)), total, since: created.toISOString().slice(0, 10) };
+  for (let y = start.getUTCFullYear(); y <= now.getUTCFullYear(); y++) {
+    for (const d of await yearDays(y)) byDate.set(d.date, d.count);
+  }
+  const days = [...byDate]
+    .map(([date, count]) => ({ date, count }))
+    .filter((d) => d.date <= today && d.date >= start.toISOString().slice(0, 10))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const total = days.reduce((a, d) => a + d.count, 0);
+  return { days, total, since: start.toISOString().slice(0, 10) };
 }
 
 function streaks(days) {
