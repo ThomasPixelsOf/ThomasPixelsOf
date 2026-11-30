@@ -1,11 +1,11 @@
-// Génère assets/stats-card.svg : carte "GitHub Stats" (commits de l'année ET commits au total, PRs, issues, repos contribués)
-// avec le rang calculé comme github-readme-stats. Pas de "Total Stars Earned".
-// Node 20+, aucune dépendance. Variable d'environnement : GH_STATS_TOKEN (lecture des contributions).
-// Aperçu sans réseau : STATS_DEMO=1 STATS_OUT=/chemin/demo.svg node stats-card.mjs
+// Generates assets/stats-card.svg: the "GitHub Stats" card (commits for the year AND all-time commits, PRs, issues, contributed repos)
+// with a rank computed like github-readme-stats. No "Total Stars Earned".
+// Node 20+, no dependencies. Environment variable: GH_STATS_TOKEN (reads contributions).
+// Offline preview: STATS_DEMO=1 STATS_OUT=/path/demo.svg node stats-card.mjs
 
 import { writeFileSync } from "node:fs";
 
-// En cas d'erreur, le message apparait dans une annotation visible sur la page du run GitHub Actions.
+// On error, the message shows up as an annotation on the GitHub Actions run page.
 process.on("uncaughtException", (e) => {
   const msg = [...String(e.message)].filter((c) => c >= " ").join("").slice(0, 500);
   console.log("::error title=stats-card::" + msg);
@@ -24,7 +24,7 @@ async function retry(fn, tries = 3) {
       return await fn();
     } catch (e) {
       last = e;
-      if (i < tries) await new Promise((r) => setTimeout(r, 2000 * i)); // nouvel essai après 2 s, puis 4 s
+      if (i < tries) await new Promise((r) => setTimeout(r, 2000 * i)); // retry after 2 s, then 4 s
     }
   }
   throw last;
@@ -37,19 +37,19 @@ async function gql(query, variables) {
       headers: { Authorization: `Bearer ${TOKEN}`, "User-Agent": "profile-stats-card", "Content-Type": "application/json" },
       body: JSON.stringify({ query, variables }),
     });
-    if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur graphql`);
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText} on graphql`);
     const json = await res.json();
     const msg = [...JSON.stringify(json.errors || "")].filter((c) => c >= " ").join("").slice(0, 300);
     if (!json.data) throw new Error("GraphQL : " + msg);
-    // erreur partielle (ex : un champ interdit pour ce token) : on garde les données reçues et on le signale
+    // partial error (e.g. a field forbidden for this token): keep the data received and report it
     if (json.errors) console.log("::warning title=stats-card::" + msg);
     return json.data;
   });
 }
 
-// Le token (limité à ton compte) ne voit pas les repos des organisations ni ceux des autres propriétaires.
-// L'API de RECHERCHE de GitHub, elle, voit tout le public : on lui demande les commits, issues et PRs publics
-// hors de tes repos perso, et on les ajoute aux totaux. Limite : 30 requêtes/minute, d'où la pause.
+// The token (limited to your account) cannot see organization repos nor other owners' repos.
+// GitHub's SEARCH API can see everything public: we ask it for public commits, issues and PRs
+// outside your personal repos and add them to the totals. Limit: 30 requests/minute, hence the pause.
 const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
 let searchFailed = false;
 async function search(kind, q, perPage = 1, page = 1) {
@@ -61,23 +61,23 @@ async function search(kind, q, perPage = 1, page = 1) {
       });
       const quota = res.headers.get("x-ratelimit-remaining") === "0" || res.headers.get("retry-after");
       if ((res.status === 403 || res.status === 429) && quota) {
-        // quota de recherche épuisé : on attend sa remise à zéro (60 s au plus), puis on réessaie
+        // search quota exhausted: wait for it to reset (60 s at most), then retry
         const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000 - Date.now();
         const wait = Math.min(Math.max(Number(res.headers.get("retry-after")) * 1000 || reset || 0, 5000), 65000);
         await new Promise((r) => setTimeout(r, wait));
-        throw new Error(`${res.status} quota de recherche, attente ${Math.round(wait / 1000)} s`);
+        throw new Error(`${res.status} search quota, waiting ${Math.round(wait / 1000)} s`);
       }
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur search/${kind}`);
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText} on search/${kind}`);
       return res.json();
     }, 4);
   } catch (e) {
     searchFailed = true;
-    console.log("::warning title=stats-card::recherche publique indisponible (orgs et repos externes non comptés) : " + [...String(e.message)].filter((c) => c >= " ").join("").slice(0, 200));
+    console.log("::warning title=stats-card::public search unavailable (orgs and external repos not counted): " + [...String(e.message)].filter((c) => c >= " ").join("").slice(0, 200));
     return null;
   }
 }
 const OTHER = `author:${LOGIN}+-user:${LOGIN}`;
-// commits publics hors repos perso, entre deux dates (sans borne = depuis toujours)
+// public commits outside personal repos, between two dates (no bound = since forever)
 async function extraCommits(from, to) {
   const range = from || to ? `+author-date:${from ? iso(from) : "*"}..${to ? iso(to) : "*"}` : "";
   const r = await search("commits", `${OTHER}${range}`);
@@ -97,7 +97,7 @@ async function load() {
     { l: LOGIN, from: lastYear.toISOString(), mfrom: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString() }
   );
   const u = main.user;
-  // commits au total : somme année par année depuis la création du compte (l'API limite chaque requête à 1 an)
+  // all-time commits: sum year by year since the account was created (the API limits each query to 1 year)
   const created = new Date(u.createdAt);
   let allCommits = 0, allRestricted = 0;
   for (let y = created.getUTCFullYear(); y <= now.getUTCFullYear(); y++) {
@@ -110,14 +110,14 @@ async function load() {
     allCommits += d.user.contributionsCollection.totalCommitContributions;
     allRestricted += d.user.contributionsCollection.restrictedContributionsCount ?? 0;
   }
-  // ajouts publics hors de tes repos perso (organisations, repos d'autres propriétaires)
+  // public additions outside your personal repos (organizations, other owners' repos)
   const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
   const exMonth = await extraCommits(monthStart, now.getTime());
   const exYear = await extraCommits(lastYear.getTime(), now.getTime());
   const exAll = await extraCommits(null, null);
   const sIssues = await search("issues", `author:${LOGIN}+type:issue`, 100);
   const sPrs = await search("issues", `author:${LOGIN}+type:pr`, 100);
-  // repos où tu as des commits : plusieurs pages, sinon les petits repos (peu de commits) passent sous le seuil des 100 premiers résultats
+  // repos where you have commits: several pages, otherwise small repos (few commits) fall below the first 100 results
   const commitItems = [];
   for (let page = 1; page <= 10; page++) {
     const r = await search("commits", OTHER, 100, page);
@@ -154,14 +154,14 @@ const d = DEMO !== undefined
   ? { commitsMonth: 41, commitsYear: 323, commitsAll: 480, prs: 0, issues: 7, contributed: 5, reviews: 0, stars: 1, followers: 2 }
   : await load();
 
-// ---- Rang PERSONNEL : tes 30 derniers jours comparés à TON propre rythme, pas à un barème fixe.
-// On découpe tout ton historique en fenêtres de 30 jours et on mesure, pour chacune, les statistiques de la carte
-// (commits, PRs, issues, repos contribués). Les fenêtres SANS aucune activité (tes pauses) sont ignorées dans la comparaison,
-// pour qu'elles ne te pénalisent pas. S = ton meilleur rythme jusqu'ici, C = tu es très en dessous de ton habitude.
+// ---- PERSONAL rank: your last 30 days compared with YOUR own pace, not a fixed scale.
+// The whole history is cut into 30-day windows and, for each one, the card statistics are measured
+// (commits, PRs, issues, contributed repos). Windows with NO activity (your breaks) are ignored in the comparison,
+// so they do not penalize you. S = your best pace so far, C = far below your usual pace.
 const WINDOW_DAYS = 30;
-const MAX_WINDOWS = 36; // 3 ans d'historique au maximum
-const MIN_ACTIVE = 3; // en dessous de 3 fenêtres actives, la comparaison n'a pas de sens : rang provisoire
-const WEIGHTS = { commits: 2, prs: 3, issues: 1, repos: 1 }; // poids relatifs de la formule standard
+const MAX_WINDOWS = 36; // 3 years of history at most
+const MIN_ACTIVE = 3; // below 3 active windows the comparison is meaningless: provisional rank
+const WEIGHTS = { commits: 2, prs: 3, issues: 1, repos: 1 }; // relative weights of the standard formula
 const PERSONAL_LEVELS = [[0.9, "S"], [0.8, "A+"], [0.7, "A"], [0.6, "A-"], [0.5, "B+"], [0.4, "B"], [0.3, "B-"], [0.2, "C+"]];
 async function personalRank() {
   const DAY = 24 * 3600 * 1000;
@@ -173,7 +173,7 @@ async function personalRank() {
     const to = now - k * WINDOW_DAYS * DAY;
     if (to <= created) break;
     const from = Math.max(created, to - WINDOW_DAYS * DAY);
-    if (k > 0 && to - from < 20 * DAY) break; // la plus ancienne fenêtre, trop courte, est ignorée
+    if (k > 0 && to - from < 20 * DAY) break; // the oldest window, too short, is ignored
     const r = await gql(
       `query($l:String!,$from:DateTime!,$to:DateTime!){user(login:$l){contributionsCollection(from:$from,to:$to){
         totalCommitContributions restrictedContributionsCount totalPullRequestContributions totalIssueContributions
@@ -181,7 +181,7 @@ async function personalRank() {
       { l: LOGIN, from: new Date(from).toISOString(), to: new Date(to).toISOString() }
     );
     const c = r.user.contributionsCollection;
-    const ex = await extraCommits(from, to); // commits publics des organisations, comptés comme sur la carte
+    const ex = await extraCommits(from, to); // public commits from organizations, counted as on the card
     wins.push({ commits: c.totalCommitContributions + (c.restrictedContributionsCount ?? 0) + ex, prs: c.totalPullRequestContributions, issues: c.totalIssueContributions, repos: c.commitContributionsByRepository.length });
   }
   const isActive = (w) => w.commits + w.prs + w.issues > 0;
@@ -196,10 +196,10 @@ async function personalRank() {
       let num = 0, den = 0;
       for (const [m, weight] of Object.entries(WEIGHTS)) {
         const vals = active.map((w) => w[m]);
-        if (Math.max(...vals) === 0) continue; // aucune activité de ce type dans tout l'historique : ignoré
+        if (Math.max(...vals) === 0) continue; // no activity of this type in the whole history: ignored
         const below = vals.filter((v) => v < cur[m]).length;
         const equal = vals.filter((v) => v === cur[m]).length;
-        num += weight * ((below + 0.5 * (equal - 1)) / (vals.length - 1)); // 0 = ton plus bas rythme, 1 = ton meilleur
+        num += weight * ((below + 0.5 * (equal - 1)) / (vals.length - 1)); // 0 = your lowest pace, 1 = your best
         den += weight;
       }
       score = den ? num / den : 0;
@@ -209,7 +209,7 @@ async function personalRank() {
   return { rank, score, provisional, windows: wins.length, active: active.length, cur };
 }
 
-// Rang de repli : même formule que github-readme-stats (les étoiles et followers comptent dans le rang, même non affichés).
+// Fallback rank: same formula as github-readme-stats (stars and followers count toward the rank, even when not displayed).
 const expCdf = (x) => 1 - 2 ** -x;
 const logCdf = (x) => x / (1 + x);
 const score =
@@ -221,7 +221,7 @@ const THRESHOLDS = [1, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100];
 const standardRank = LEVELS[THRESHOLDS.findIndex((t) => percentile <= t)] || "C";
 const personal = DEMO === undefined
   ? await personalRank().catch((e) => {
-      console.log("::warning title=stats-card::rang personnel indisponible, formule standard utilisée : " + [...String(e.message)].filter((c) => c >= " ").join("").slice(0, 200));
+      console.log("::warning title=stats-card::personal rank unavailable, standard formula used: " + [...String(e.message)].filter((c) => c >= " ").join("").slice(0, 200));
       return null;
     })
   : null;
@@ -232,7 +232,7 @@ const rankNote = personal
 const dataNote = `diagnostic: commits visible month/year/all = ${d.commitsMonthVisible ?? d.commitsMonth}/${d.commitsYearVisible ?? d.commitsYear}/${d.commitsAllVisible ?? d.commitsAll}; hidden private contributions month/year/all = ${d.hiddenMonth ?? "n/a"}/${d.hiddenYear ?? "n/a"}/${d.hiddenAll ?? "n/a"} (commit totals marked ~ include them: the token cannot itemize private contributions); public commits outside own repos (orgs, others) month/year/all = ${d.extra ?? "n/a"}${searchFailed ? " [SEARCH FAILED, totals are incomplete]" : ""}`;
 console.log("Rang : " + rankNote);
 console.log(dataNote);
-const rank = DEMO !== undefined && LEVELS.includes(DEMO) ? DEMO : computedRank; // STATS_DEMO=S : aperçu d'un rang
+const rank = DEMO !== undefined && LEVELS.includes(DEMO) ? DEMO : computedRank; // STATS_DEMO=S: preview of a rank
 
 const W = 495, H = 195;
 const approx = (v, hidden) => (v != null && hidden > 0 ? "~" + v : v);
@@ -246,11 +246,11 @@ const rows = [
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-// ---- Etoile de rang, façon Warp Star de Kirby : arrondie, contour épais, reflet, qui rebondit.
-// Plus le rang monte, plus elle brille : gris -> bronze -> argent -> or -> traînée d'étoiles -> clignotement arc-en-ciel.
+// ---- Rank star: rounded, thick outline, highlight, bouncing.
+// The higher the rank, the brighter it gets: grey -> bronze -> silver -> gold -> star trail -> rainbow flashing.
 const tier = 8 - Math.max(0, LEVELS.indexOf(rank)); // 0 = C ... 8 = S
-const SX = 427, SY = 98; // SX = abscisse du séparateur de droite de la carte streak (assets/streak.svg)
-const STAR_SCALE = 1.22; // taille de l'étoile et de tous ses effets
+const SX = 427, SY = 98; // SX = x of the right-hand separator of the streak card (assets/streak.svg)
+const STAR_SCALE = 1.22; // size of the star and of all its effects
 const TIERS = [
   { fill: "#9aa0a6", edge: "#5f6368" }, // C
   { fill: "#cf8a4e", edge: "#7a4a22" }, // C+
@@ -260,11 +260,11 @@ const TIERS = [
   { fill: "#ffd23f", edge: "#b8741a" }, // A-
   { fill: "#ffd23f", edge: "#b8741a" }, // A
   { fill: "url(#gd)", edge: "#a85d10" }, // A+
-  { fill: "#ff3b30", edge: "#3b2a6b" }, // S (la couleur clignote)
+  { fill: "#ff3b30", edge: "#3b2a6b" }, // S (the color flashes)
 ];
 const T = TIERS[tier];
 const GLOW = tier === 8 ? "#ff7bd8" : tier >= 5 ? "#ffd23f" : tier >= 3 ? "#dfe4f0" : "#cf8a4e";
-// Dégradés de l'étoile (haut-gauche -> bas-droite) : plus le rang monte, plus ils sont lumineux. Rang S : arc-en-ciel qui tourne.
+// Star gradients (top-left -> bottom-right): the higher the rank, the brighter they are. Rank S: rotating rainbow.
 const GRADS = [
   ["#c4c9ce", "#8a9096"], // C
   ["#e6a56e", "#9b5c30"], // C+
@@ -290,17 +290,17 @@ const starPts = (cx, cy, ro, ri) =>
 const sparkle = (x, y, delay, big = 1) =>
   `<path class="tw" style="animation-delay:-${delay}s" transform="translate(${x} ${y}) scale(${big})" d="M0,-5 L1.2,-1.2 L5,0 L1.2,1.2 L0,5 L-1.2,1.2 L-5,0 L-1.2,-1.2Z" fill="#fff"/>`;
 
-// Style de l'étoile (mêmes animations dans tous les cas : rebond, étincelles, traînée, dégradé qui tourne) :
-//   "kirby"      : halo rond derrière l'étoile
-//   "glow-shape" : le halo épouse la forme de l'étoile (version actuelle du profil)
-//   "sticker"    : autocollant façon Paper Mario Sticker Star (bordure blanche découpée, ombre portée, reflet brillant)
-//   "sticker-foil": autocollant brillant à feuille holographique (reflets pastel, balayage de lumière, reflet bombé)
-const STAR_STYLE = process.env.STAR_STYLE || "glow-shape"; // style utilisé sur le profil
+// Star style (same animations in every case: bounce, sparkles, trail, rotating gradient):
+//   "rounded"    : round halo behind the star
+//   "glow-shape" : the halo follows the shape of the star (version currently on the profile)
+//   "sticker"    : sticker look (cut-out white border, drop shadow, glossy highlight)
+//   "sticker-foil": glossy holographic-foil sticker (pastel highlights, light sweep, domed highlight)
+const STAR_STYLE = process.env.STAR_STYLE || "glow-shape"; // style used on the profile
 const POLY = starPts(SX, SY, 31, 15);
 let star = "";
-if (STAR_STYLE === "kirby" && tier >= 2) star += `<circle class="${tier >= 6 ? "gl" : ""}" cx="${SX}" cy="${SY}" r="${26 + tier * 1.5}" fill="${GLOW}" opacity="${(0.12 + tier * 0.035).toFixed(2)}" filter="url(#sb)"/>`;
+if (STAR_STYLE === "rounded" && tier >= 2) star += `<circle class="${tier >= 6 ? "gl" : ""}" cx="${SX}" cy="${SY}" r="${26 + tier * 1.5}" fill="${GLOW}" opacity="${(0.12 + tier * 0.035).toFixed(2)}" filter="url(#sb)"/>`;
 if (tier >= 7) {
-  // traînée de petites étoiles qui s'échappent derrière la grande (comme la Warp Star)
+  // trail of small stars escaping behind the big one
   const n = tier === 8 ? 6 : 4;
   for (let i = 0; i < n; i++) {
     const col = tier === 8 ? `hsl(${Math.round((360 * i) / n)} 95% 60%)` : i % 2 ? "#fff3b0" : "#ffd23f";
@@ -313,14 +313,14 @@ let body =
   (tier >= 2 ? `<ellipse cx="${SX - 9}" cy="${SY - 9}" rx="3.2" ry="6.5" transform="rotate(-38 ${SX - 9} ${SY - 9})" fill="#fff" opacity="0.8"/>` : "") +
   (tier >= 3 ? `<circle cx="${SX - 16}" cy="${SY + 1}" r="1.6" fill="#fff" opacity="0.8"/>` : "");
 if (STAR_STYLE === "glow-shape" && tier >= 1) {
-  // deux halos qui suivent le contour exact de l'étoile (un large et doux, un serré et plus vif), et rebondissent avec elle
+  // two halos following the exact outline of the star (one wide and soft, one tight and more vivid), bouncing with it
   body =
     `<polygon class="${tier >= 6 ? "gl" : ""}" points="${POLY}" fill="${GLOW}" stroke="${GLOW}" stroke-width="${8 + tier * 1.5}" stroke-linejoin="round" opacity="${(0.25 + tier * 0.05).toFixed(2)}" filter="url(#sb)"/>` +
     `<polygon points="${POLY}" fill="${GLOW}" stroke="${GLOW}" stroke-width="${3 + tier * 0.5}" stroke-linejoin="round" opacity="${(0.3 + tier * 0.05).toFixed(2)}" filter="url(#sb2)"/>` +
     body;
 }
 if (STAR_STYLE === "sticker") {
-  // autocollant : ombre portée, bordure blanche découpée autour de la forme, fin liseré de papier, face colorée, reflet brillant
+  // sticker: drop shadow, cut-out white border around the shape, thin paper edge, colored face, glossy highlight
   body =
     `<polygon points="${POLY}" transform="translate(2 4)" fill="#000" stroke="#000" stroke-width="14" stroke-linejoin="round" opacity="0.38" filter="url(#sb2)"/>` +
     `<polygon points="${POLY}" fill="#d6d9e1" stroke="#d6d9e1" stroke-width="15.6" stroke-linejoin="round"/>` +
@@ -331,14 +331,14 @@ if (STAR_STYLE === "sticker") {
     (tier >= 2 ? `<ellipse cx="${SX - 9}" cy="${SY - 9}" rx="2.8" ry="5.5" transform="rotate(-38 ${SX - 9} ${SY - 9})" fill="#fff" opacity="0.85"/>` : "");
 }
 if (STAR_STYLE === "sticker-foil") {
-  // Autocollant brillant façon Sticker Star : couleurs franches, feuille holographique discrète, balayage de lumière de la couleur de
-  // l'étoile, reflet bombé de plastique, bordure blanche découpée un peu inclinée, ombre portée. Plus le rang monte, plus il brille.
+  // Glossy sticker: saturated colors, subtle holographic foil, light sweep in the color of
+  // the star, domed plastic highlight, slightly tilted cut-out white border, drop shadow. The higher the rank, the brighter it gets.
   const mixHex = (hex, t) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     const m = (v) => Math.round(v + (255 - v) * t).toString(16).padStart(2, "0");
     return `#${m(r)}${m(g)}${m(b)}`;
   };
-  // couleurs franches (plus saturées que la version Kirby) pour que l'autocollant ne paraisse pas délavé
+  // saturated colors (more saturated than the rounded version) so the sticker does not look washed out
   const SAT = [
     ["#b9c0c8", "#6f7882"], // C
     ["#f0a14e", "#a4501a"], // C+
@@ -351,9 +351,9 @@ if (STAR_STYLE === "sticker-foil") {
     ["#ff2d55", "#ffd60a", "#30d158", "#0a84ff", "#bf5af2"], // S
   ];
   const stops = SAT[tier];
-  const base = stops[Math.floor(stops.length / 2)]; // couleur dominante de l'étoile : le reflet de lumière la reprend
+  const base = stops[Math.floor(stops.length / 2)]; // dominant color of the star: the light highlight reuses it
   const glintCol = tier === 8 ? "#ffffff" : mixHex(base, 0.55);
-  const foilOp = tier < 3 ? 0 : 0.05 + 0.02 * tier; // la brillance holographique apparaît à partir de B, discrète pour ne pas délaver
+  const foilOp = tier < 3 ? 0 : 0.05 + 0.02 * tier; // the holographic shine appears from B, subtle so it does not wash out
   const tint = ["#ff3d9a", "#ffc400", "#00e08a", "#00a8ff", "#9b5cff"];
   const glints = tier >= 5 ? [[-24, -22, 1.1], [26, -6, 0.9], [6, 27, 1]] : [];
   const glint = ([dx, dy, sc], i) =>
@@ -418,4 +418,4 @@ ${rows.map(([l, v], i) => `<text class="lbl" x="25" y="${66 + i * 22}">${esc(l)}
 `;
 
 writeFileSync(OUTPUT, svg);
-console.log(`OK : commits ${d.commitsYear} (an) / ${d.commitsAll} (total), rang ${rank} -> ${OUTPUT}`);
+console.log(`OK: commits ${d.commitsYear} (year) / ${d.commitsAll} (all-time), rank ${rank} -> ${OUTPUT}`);

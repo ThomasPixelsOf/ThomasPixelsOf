@@ -1,12 +1,12 @@
-// Met à jour automatiquement la section "Tech Stack" du README.
-// 100 % automatique : aucune liste à écrire à la main.
-//  - Détection dans tous tes repos (publics + privés) : fichiers, dépendances
-//    (à n'importe quelle profondeur) et topics GitHub (ex: topic "raspberry-pi" -> badge Raspberry Pi).
-//  - Cumulatif : tout ce qui a été détecté est gardé dans tech-history.json (techno + date, sans noms de repos), un badge ne disparait jamais
-//    parce qu'un repo est supprimé/archivé. Pour retirer un badge : supprime-le de tech-history.json.
-//  - Seul le bloc entre TECH-START et TECH-END du README est réécrit.
-// Node 20+, aucune dépendance. Variable d'environnement : GH_STATS_TOKEN (Metadata + Contents en lecture).
-// Sans token, seuls les repos publics sont lus (utile pour tester en local).
+// Automatically updates the "Tech Stack" section of the README.
+// 100% automatic: no list to write by hand.
+//  - Detection across all your repos (public + private): files, dependencies
+//    (at any depth) and GitHub topics (e.g. topic "raspberry-pi" -> Raspberry Pi badge).
+//  - Cumulative: everything ever detected is kept in tech-history.json (technology + date, no repo names), a badge never disappears
+//    because a repo is deleted/archived. To remove a badge: delete it from tech-history.json.
+//  - Only the block between TECH-START and TECH-END in the README is rewritten.
+// Node 20+, no dependencies. Environment variable: GH_STATS_TOKEN (Metadata + Contents, read-only).
+// Without a token, only public repos are read (useful for local testing).
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { CUSTOM, customBadge, slugOf } from "./custom-badges.mjs";
@@ -16,22 +16,22 @@ const TOKEN = process.env.GH_STATS_TOKEN;
 const OWNER = process.env.GH_OWNER || "ThomasPixelsOf";
 if (!TOKEN) console.log("GH_STATS_TOKEN absent : repos publics uniquement.");
 
-// ---- Réglages ----
+// ---- Settings ----
 const README = "README.md";
 const HISTORY = "scripts/tech-history.json";
 const START = "<!-- TECH-START -->";
 const END = "<!-- TECH-END -->";
 const EXCLUDE_FORKS = true;
-const EXCLUDE_ARCHIVED = false; // un repo archivé reste une techno que tu as utilisée
-// Organisations GitHub dont les repos comptent aussi dans la stack (noms exacts). Vide par défaut : on n'inclut jamais une organisation sans qu'elle soit listée ici.
-const ORGS = ["Oxides-Projects"]; // organisations dont les repos comptent aussi
+const EXCLUDE_ARCHIVED = false; // an archived repo is still a technology you used
+// GitHub organizations whose repos also count in the stack (exact names). Empty by default: an organization is never included unless listed here.
+const ORGS = ["Oxides-Projects"]; // organizations whose repos also count
 const EXCLUDE_REPOS = new Set([]); // ex: ["ThomasPixelsOf/old-stuff"]
-const MIN_REPOS = 1; // nombre de repos minimum pour afficher un badge détecté
-const BADGE_HEIGHT = 28; // hauteur d'un badge en pixels (18 = taille d'origine de shields.io)
+const MIN_REPOS = 1; // minimum number of repos to show a detected badge
+const BADGE_HEIGHT = 28; // badge height in pixels (18 = original shields.io size)
 // ------------------
 
 const S = "style=plastic";
-// L'ordre ci-dessous est l'ordre d'affichage.
+// The order below is the display order.
 const CATALOG = {
   "Java": `https://img.shields.io/badge/java-%23ED8B00.svg?${S}&logo=openjdk&logoColor=white`,
   "TypeScript": `https://img.shields.io/badge/typescript-%23007ACC.svg?${S}&logo=typescript&logoColor=white`,
@@ -101,17 +101,17 @@ const CATALOG = {
 };
 
 
-// Badges maison (technos sans logo officiel chez shields.io) : leur fichier n'est créé que si la techno est réellement présente dans tes repos.
+// Homemade badges (technologies without an official logo on shields.io): their file is only created if the technology is really present in your repos.
 const badgeFile = (name) => `assets/badges/${slugOf(name)}.svg`;
 for (const name of Object.keys(CUSTOM)) CATALOG[name] = badgeFile(name);
 
-// Les langages ne sont pas affichés dans le Tech Stack : la carte "Most Used Languages" les montre déjà.
+// Languages are not shown in the Tech Stack: the "Most Used Languages" card already shows them.
 const LANGUAGES = new Set([
   "Bash Script", "C", "C#", "C++", "CSS3", "HTML5", "Java", "JavaScript", "Kotlin",
   "PowerShell", "Python", "Rust", "TypeScript",
 ]);
 
-// Fichier présent dans un repo (n'importe où dans l'arborescence) -> badge(s)
+// File present in a repo (anywhere in the tree) -> badge(s)
 const FILE_RULES = [
   [/(^|\/)Cargo\.toml$/, ["Rust"]],
   [/(^|\/)package\.json$/, ["NodeJS", "NPM"]],
@@ -137,7 +137,7 @@ const FILE_RULES = [
   [/\.(qml|ui)$/, ["Qt"]],
 ];
 
-// Dépendance dans n'importe quel package.json / Cargo.toml / requirements.txt / pyproject.toml -> badge
+// Dependency in any package.json / Cargo.toml / requirements.txt / pyproject.toml -> badge
 const NPM_DEPS = [
   [/^electron$/, "Electron.js"],
   [/^(jsonwebtoken|jose)$/, "JWT"],
@@ -185,8 +185,8 @@ const PY_DEPS = [
   [/^\s*["']?(pyjwt|python-jose)\b/im, "JWT"],
 ];
 
-// Topic GitHub -> badge. Un topic qui correspond au nom d'un badge du CATALOG marche tout seul
-// (ex: "raspberry-pi", "pi-hole", "home-assistant", "plex"). Ces alias couvrent les autres cas.
+// GitHub topic -> badge. A topic matching the name of a CATALOG badge works by itself
+// (e.g. "raspberry-pi", "pi-hole", "home-assistant", "plex"). These aliases cover the other cases.
 const norm = (s) => s.toLowerCase().replace(/#/g, "sharp").replace(/\+/g, "plus").replace(/[^a-z0-9]/g, "");
 const TOPIC_ALIASES = {
   dotnet: ".Net", csharp: "C#", cpp: "C++", html: "HTML5", css: "CSS3", bash: "Bash Script",
@@ -202,8 +202,8 @@ const headers = {
   "User-Agent": "profile-tech-stack",
 };
 
-// Le token (GH_STATS_TOKEN) est limité à ton compte : GitHub lui refuse les organisations (403).
-// Pour tout ce qui n'est pas à toi, on utilise PUBLIC_TOKEN (le jeton automatique du workflow), qui lit le public partout.
+// The token (GH_STATS_TOKEN) is limited to your account: GitHub refuses it organizations (403).
+// For anything that is not yours, PUBLIC_TOKEN is used (the workflow's automatic token), which reads public data everywhere.
 const PUBLIC_TOKEN = process.env.PUBLIC_TOKEN || "";
 const isOwn = (url) => /api\.github\.com\/user\//i.test(url) || new RegExp("api\\.github\\.com/(users|repos)/" + OWNER + "(/|\\?|$)", "i").test(url);
 const authFor = (url) => {
@@ -211,17 +211,17 @@ const authFor = (url) => {
   return t ? { Authorization: "Bearer " + t } : {};
 };
 
-// Retourne null si la ressource n'existe pas (404) ou si le repo est vide (409).
+// Returns null if the resource does not exist (404) or the repo is empty (409).
 async function gh(url, { raw = false } = {}) {
   const res = await fetch(url, {
     headers: { ...headers, ...authFor(url), ...(raw ? { Accept: "application/vnd.github.raw+json" } : {}) },
   });
   if (res.status === 404 || res.status === 409) return null;
   if (!res.ok && !isOwn(url)) {
-    console.log(`::warning title=tech::ressource hors de ton compte illisible, ignorée : ${res.status} sur ${url}`);
+    console.log(`::warning title=tech::resource outside your account unreadable, ignored: ${res.status} on ${url}`);
     return null;
   }
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur ${url}`);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} on ${url}`);
   return raw ? res.text() : res.json();
 }
 
@@ -243,13 +243,13 @@ async function listRepos() {
         if (batch.length < 100) break;
       }
     } catch (e) {
-      console.log(`::warning title=tech::organisation ${org} illisible, ignorée : ${e.message}`);
+      console.log(`::warning title=tech::organization ${org} unreadable, ignored: ${e.message}`);
     }
   }
   return [...new Map(repos.map((r) => [r.full_name, r])).values()];
 }
 
-const SELF = `${OWNER}/${OWNER}`.toLowerCase(); // le repo de profil lui-même n'est pas un projet
+const SELF = `${OWNER}/${OWNER}`.toLowerCase(); // the profile repo itself is not a project
 const repos = (await listRepos()).filter(
   (r) =>
     r.full_name.toLowerCase() !== SELF &&
@@ -257,7 +257,7 @@ const repos = (await listRepos()).filter(
     !(EXCLUDE_ARCHIVED && r.archived) &&
     !EXCLUDE_REPOS.has(r.full_name)
 );
-if (!repos.length) throw new Error("Aucun repo trouvé : vérifie le token et ses permissions");
+if (!repos.length) throw new Error("No repo found: check the token and its permissions");
 
 const hits = new Map(); // badge -> Set(repos)
 const add = (badge, repo) => {
@@ -266,7 +266,7 @@ const add = (badge, repo) => {
   hits.get(badge).add(repo);
 };
 
-const MAX_MANIFESTS = 20; // par type de fichier et par repo
+const MAX_MANIFESTS = 20; // per file type and per repo
 const rawFile = (full, path) =>
   gh(`https://api.github.com/repos/${full}/contents/${path.split("/").map(encodeURIComponent).join("/")}`, { raw: true });
 
@@ -285,14 +285,14 @@ for (const r of repos) {
     .filter((t) => t.type === "blob")
     .map((t) => t.path)
     .filter((p) => !/(^|\/)(node_modules|vendor|\.git|dist|build|target)\//.test(p));
-  if (tree?.truncated) console.log(`  (arborescence tronquée : ${r.full_name})`);
+  if (tree?.truncated) console.log(`  (file tree truncated: ${r.full_name})`);
   for (const p of paths) {
     for (const [re, badges] of FILE_RULES) {
       if (re.test(p)) badges.forEach((b) => add(b, r.full_name));
     }
   }
 
-  // 3) Dépendances, dans tous les manifestes (monorepos compris)
+  // 3) Dependencies, in all manifests (monorepos included)
   const manifests = (re) => paths.filter((p) => re.test(p)).slice(0, MAX_MANIFESTS);
   for (const p of manifests(/(^|\/)package\.json$/)) {
     try {
@@ -317,10 +317,10 @@ for (const r of repos) {
   }
 }
 
-// ---- Historique cumulatif : tout ce qui a été détecté un jour reste affiché ----
+// ---- Cumulative history: everything ever detected stays displayed ----
 const history = existsSync(HISTORY) ? JSON.parse(readFileSync(HISTORY, "utf8")) : {};
 for (const b of LANGUAGES) delete history[b];
-// Confidentialité : ce fichier est public, on ne stocke JAMAIS de noms de repos (les repos privés sont lus aussi).
+// Privacy: this file is public, repo names are NEVER stored (private repos are read too).
 for (const e of Object.values(history)) delete e.repos;
 const today = new Date().toISOString().slice(0, 10);
 const detected = new Set();
@@ -333,8 +333,8 @@ const sortedHistory = Object.fromEntries(Object.keys(history).sort().map((k) => 
 const historyText = JSON.stringify(sortedHistory, null, 2) + "\n";
 if (!existsSync(HISTORY) || readFileSync(HISTORY, "utf8") !== historyText) writeFileSync(HISTORY, historyText);
 
-// Catégories affichées dans le README, dans cet ordre. Chaque catégorie est en ordre alphabétique.
-// Un badge absent de toutes les catégories est placé dans "Other" à la fin.
+// Categories displayed in the README, in this order. Each category is in alphabetical order.
+// A badge missing from all categories is placed in "Other" at the end.
 const GROUPS = [
   ["Runtime & Web", [".Net", "Bun", "Electron.js", "Express.js", "Flask", "JWT", "Nginx", "NodeJS", "NPM", "React", "SQLite", "Tampermonkey", "Vite"]],
   ["Libraries", ["bcrypt", "Fluent UI", "happy-dom", "Helmet", "jsdom", "otplib", "PyMuPDF", "React Router", "WebSocket", "Zod"]],
@@ -345,9 +345,9 @@ const GROUPS = [
   ["AI & LLM", ["Claude Code", "Groq", "Ollama", "OpenRouter"]],
   ["Systems & Self-hosting", ["Bitwarden", "Home Assistant", "Pi-Hole", "Plex", "Prometheus", "Raspberry Pi", "systemd", "Tailscale", "TOR", "XFCE"]],
 ];
-for (const b of Object.keys(CATALOG)) if (!LINKS[b]) console.log("::warning title=tech::badge sans lien officiel : " + b);
+for (const b of Object.keys(CATALOG)) if (!LINKS[b]) console.log("::warning title=tech::badge without an official link: " + b);
 const wantedSet = new Set(Object.keys(CATALOG).filter((b) => history[b] && !LANGUAGES.has(b)));
-// Les badges maison ne sont créés que pour les technos réellement présentes dans tes repos ; les fichiers devenus inutiles sont supprimés.
+// Homemade badges are only created for technologies really present in your repos; files that became unnecessary are deleted.
 mkdirSync("assets/badges", { recursive: true });
 for (const [name, def] of Object.entries(CUSTOM)) {
   const file = badgeFile(name);
@@ -358,7 +358,7 @@ for (const [name, def] of Object.entries(CUSTOM)) {
 }
 const grouped = new Set(GROUPS.flatMap(([, items]) => items));
 const others = [...wantedSet].filter((b) => !grouped.has(b)).sort((a, b) => a.localeCompare(b));
-// Disposition des titres de catégories : "A" gras au-dessus, "B" gras en ligne, "C" titre h4, "H3" titre h3.
+// Layout of category titles: "A" bold above, "B" bold inline, "C" h4 title, "H3" h3 title.
 const LAYOUT = "A";
 const titleFor = {
   A: (t) => `**${t}**<br/>\n`,
@@ -366,9 +366,9 @@ const titleFor = {
   C: (t) => `#### ${t}\n`,
   H3: (t) => `### ${t}\n`,
 }[LAYOUT];
-// Commentaire invisible sur le profil : auto = vu dans tes repos aujourd'hui, history = gardé de l'historique.
+// Comment invisible on the profile: auto = seen in your repos today, history = kept from the history.
 const tag = (b) => `<!-- ${detected.has(b) ? "auto" : "history"} -->`;
-// Texte alternatif du badge : "label" optionnel dans tech-history.json (ex: "Azure M365").
+// Alt text of the badge: optional "label" in tech-history.json (e.g. "Azure M365").
 const labelOf = (b) => history[b]?.label || b;
 const sections = [...GROUPS, ["Other", others]]
   .map(([title, items]) => [title, items.filter((b) => wantedSet.has(b))])
@@ -376,17 +376,17 @@ const sections = [...GROUPS, ["Other", others]]
   .map(([title, items]) => `${titleFor(title)}${items.map((b) => `<a href="${LINKS[b]}"><img alt="${labelOf(b)}" src="${CATALOG[b]}" height="${BADGE_HEIGHT}"></a>${tag(b)}`).join("\n")}`);
 const wanted = [...wantedSet];
 const note =
-  "<!-- Bloc généré automatiquement par tech.mjs : toute modification ici sera écrasée. " +
-  "Ajoute un topic GitHub ou du code dans un repo, ou retire un badge dans scripts/tech-history.json. -->";
+  "<!-- Block generated automatically by tech.mjs: any edit here will be overwritten. " +
+  "Add a GitHub topic or code to a repo, or remove a badge in scripts/tech-history.json. -->";
 const block = `${START}\n${note}\n${sections.join("\n\n")}\n${END}`;
 
 const current = readFileSync(README, "utf8");
 const re = new RegExp(`${START}[\\s\\S]*?${END}`);
 if (!re.test(current)) {
-  throw new Error(`Marqueurs ${START} / ${END} introuvables dans ${README}`);
+  throw new Error(`Markers ${START} / ${END} not found in ${README}`);
 }
 const next = current.replace(re, () => block);
 if (next !== current) writeFileSync(README, next);
 
-console.log(`Détectés : ${[...detected].join(", ") || "(aucun)"}`);
-console.log(`OK : ${repos.length} repos, ${wanted.length} badges (${next === current ? "inchangé" : "README mis à jour"})`);
+console.log(`Detected: ${[...detected].join(", ") || "(none)"}`);
+console.log(`OK: ${repos.length} repos, ${wanted.length} badges (${next === current ? "unchanged" : "README updated"})`);

@@ -2,18 +2,18 @@ name: Profile stats
 
 on:
   schedule:
-    - cron: "17 4 * * *" # une fois par jour (les repos ne changent pas plus vite)
+    - cron: "17 4 * * *" # once a day (repos do not change faster than that)
   workflow_dispatch: {} # lancement manuel
   push:
     branches: [main]
-    paths: # relance quand les scripts changent
+    paths: # rerun when the scripts change
       - scripts/**
       - .github/workflows/stats.yml
 
 permissions:
   contents: write
 
-# Un seul run à la fois, sans annuler un run en cours de commit
+# One run at a time, without cancelling a run that is committing
 concurrency:
   group: profile-stats
   cancel-in-progress: false
@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: 20
 
-      # Le token (secret GH_STATS_TOKEN) permet de lire aussi tes repos privés.
+      # The token (secret GH_STATS_TOKEN) also lets the scripts read your private repos.
       - name: Update tech stack badges
         run: node scripts/tech.mjs
         env:
@@ -42,7 +42,7 @@ jobs:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
           PUBLIC_TOKEN: ${{ github.token }}
 
-      # Cartes stats et streak : une erreur ici ne bloque pas le reste.
+      # Stats and streak cards: an error here does not block the rest.
       - name: Generate stats card
         id: stats_card
         continue-on-error: true
@@ -59,13 +59,13 @@ jobs:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
           PUBLIC_TOKEN: ${{ github.token }}
 
-      # Découpe les cartes en zones cliquables (étoile du rang, séries en cours et la plus longue).
+      # Split the cards into clickable zones (rank star, current streak and longest streak).
       - name: Split cards into clickable zones
         continue-on-error: true
         run: node scripts/split-cards.mjs
 
-      # tech.mjs ne réécrit que le bloc entre TECH-START et TECH-END, et ne supprime jamais un badge
-      # (tech-history.json garde tout). Le reste du README n'est jamais touché.
+      # tech.mjs and stats.mjs only rewrite their own marked blocks of the README (TECH-START/END and LANGS-START/END); tech.mjs never removes a badge
+      # (tech-history.json keeps everything). The rest of the README is never touched.
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
@@ -83,14 +83,14 @@ jobs:
           git commit -m "chore: update tech stack and language card"
           for i in 1 2 3; do
             git pull --rebase && git push && exit 0
-            echo "Push refusé (tentative $i), nouvel essai"
+            echo "Push rejected (attempt $i), retrying"
             sleep 5
           done
           exit 1
 
-      # Rend l'échec visible (run rouge + mail GitHub) après avoir commité ce qui a fonctionné.
+      # Makes the failure visible (red run + GitHub email) after committing what worked.
       - name: Fail if a card could not be generated
         if: ${{ steps.stats_card.outcome == 'failure' || steps.streak_card.outcome == 'failure' }}
         run: |
-          echo "::error::Une carte n'a pas pu etre generee (stats: ${{ steps.stats_card.outcome }}, streak: ${{ steps.streak_card.outcome }}). L'ancienne version est conservee."
+          echo "::error::A card could not be generated (stats: ${{ steps.stats_card.outcome }}, streak: ${{ steps.streak_card.outcome }}). The previous version is kept."
           exit 1

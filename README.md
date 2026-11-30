@@ -3,7 +3,7 @@
 <img src="assets/streak-total.svg" alt="Total contributions" width="214" height="215" align="top"><a href="https://github.com/ThomasPixelsOf/ThomasPixelsOf/tree/main/previews/streak"><img src="assets/streak-current.svg" alt="Current streak (click: streak designs)" width="214" height="215" align="top"></a><a href="https://github.com/ThomasPixelsOf/ThomasPixelsOf/tree/main/previews/streak"><img src="assets/streak-longest.svg" alt="Longest streak (click: streak designs)" width="212" height="215" align="top"></a><br/>
 
 <!-- LANGS-START -->
-<!-- Bloc généré automatiquement par stats.mjs : toute modification ici sera écrasée. -->
+<!-- Block generated automatically by stats.mjs: any edit here will be overwritten. -->
 <img src="assets/languages.svg" alt="Most Used Languages"><br/>
 <a href="https://www.markdownguide.org/"><img src="assets/lang/markdown.svg" alt="Markdown 24.9%" width="200" height="24" align="top"></a><a href="https://developer.mozilla.org/docs/Web/SVG"><img src="assets/lang/svg.svg" alt="SVG 0.6%" width="200" height="24" align="top"></a><br/>
 <a href="https://developer.mozilla.org/docs/Web/JavaScript"><img src="assets/lang/javascript.svg" alt="JavaScript 17.3%" width="200" height="24" align="top"></a><a href="https://www.gnu.org/software/bash/"><img src="assets/lang/shell.svg" alt="Shell 0.6%" width="200" height="24" align="top"></a><br/>
@@ -17,7 +17,7 @@
 
 # 💻 Github Tech Stack :
 <!-- TECH-START -->
-<!-- Bloc généré automatiquement par tech.mjs : toute modification ici sera écrasée. Ajoute un topic GitHub ou du code dans un repo, ou retire un badge dans scripts/tech-history.json. -->
+<!-- Block generated automatically by tech.mjs: any edit here will be overwritten. Add a GitHub topic or code to a repo, or remove a badge in scripts/tech-history.json. -->
 **Runtime & Web**<br/>
 <a href="https://bun.sh/"><img alt="Bun" src="https://img.shields.io/badge/Bun-%23000000.svg?style=plastic&logo=bun&logoColor=white" height="28"></a><!-- auto -->
 <a href="https://www.electronjs.org/"><img alt="Electron.js" src="https://img.shields.io/badge/Electron-191970?style=plastic&logo=Electron&logoColor=white" height="28"></a><!-- auto -->

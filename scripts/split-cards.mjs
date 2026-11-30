@@ -1,9 +1,9 @@
-// Découpe les cartes en morceaux côte à côte, pour que certaines zones soient cliquables dans le README
-// (un lien ne peut pas vivre dans un SVG affiché via <img> : chaque zone cliquable est donc sa propre image).
-// Les morceaux sont de simples recadrages (viewBox) de la vraie carte : mêmes dessins, mêmes animations.
-//   stats-card.svg -> texte | étoile du rang (cliquable)
-//   streak.svg     -> total | série en cours (cliquable) | plus longue série (cliquable)
-// Les coupes tombent juste à côté des traits de séparation (x=213 et x=427) pour ne laisser aucune couture.
+// Cuts the cards into side-by-side pieces so that some zones are clickable in the README
+// (a link cannot live inside an SVG shown through <img>: each clickable zone is therefore its own image).
+// The pieces are plain crops (viewBox) of the real card: same drawings, same animations.
+//   stats-card.svg -> text | rank star (clickable)
+//   streak.svg     -> total | current streak (clickable) | longest streak (clickable)
+// The cuts fall right next to the separator lines (x=213 and x=427) so no seam is left.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const CARDS = [
@@ -13,19 +13,19 @@ const CARDS = [
 
 for (const [src, pieces] of CARDS) {
   if (!existsSync(src)) {
-    console.log(`::warning title=split-cards::${src} absent, découpe ignorée`);
+    console.log(`::warning title=split-cards::${src} missing, split skipped`);
     continue;
   }
   const svg = readFileSync(src, "utf8").replace(/\r\n/g, "\n");
   const tag = svg.match(/<svg\b[^>]*>/)?.[0];
   const vb = tag?.match(/viewBox="0 0 (\d+) (\d+)"/);
-  if (!tag || !vb) throw new Error(`${src} : balise <svg> ou viewBox introuvable`);
+  if (!tag || !vb) throw new Error(`${src} : <svg> tag or viewBox not found`);
   const [W, H] = [Number(vb[1]), Number(vb[2])];
   for (const [out, x0, x1] of pieces) {
-    if (x1 > W) throw new Error(`${out} : la coupe (${x1}) dépasse la largeur de la carte (${W}) : mets à jour split-cards.mjs`);
+    if (x1 > W) throw new Error(`${out} : the cut (${x1}) exceeds the card width (${W}): update split-cards.mjs`);
     const newTag = tag.replace(/ width="\d+"/, ` width="${x1 - x0}"`).replace(/viewBox="[^"]*"/, `viewBox="${x0} 0 ${x1 - x0} ${H}"`);
     const piece = svg.replace(tag, () => newTag);
     if (!existsSync(out) || readFileSync(out, "utf8").replace(/\r\n/g, "\n") !== piece) writeFileSync(out, piece);
   }
-  console.log(`OK : ${src} -> ${pieces.map((p) => p[0].split("/").pop()).join(", ")}`);
+  console.log(`OK: ${src} -> ${pieces.map((p) => p[0].split("/").pop()).join(", ")}`);
 }

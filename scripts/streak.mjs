@@ -1,30 +1,30 @@
-// Génère assets/streak.svg : carte "Current Streak" avec un anneau dont la couleur dépend de la série
-// (vert -> rouge foncé sur 9 jours) et des flammes animées autour du cercle.
-// Node 20+, aucune dépendance. Aucun token requis (calendrier public du profil).
-// Aperçu sans réseau : STREAK_DEMO=5 STREAK_OUT=/chemin/demo.svg node streak.mjs
+// Generates assets/streak.svg: "Current Streak" card with a ring whose color depends on the streak
+// (green -> dark red over 9 days) and animated flames around the circle.
+// Node 20+, no dependencies. No token required (public profile calendar).
+// Offline preview: STREAK_DEMO=5 STREAK_OUT=/path/demo.svg node streak.mjs
 
 import { writeFileSync } from "node:fs";
 
 const TOKEN = process.env.GH_STATS_TOKEN;
 const LOGIN = process.env.GH_OWNER || "ThomasPixelsOf";
 const OUTPUT = process.env.STREAK_OUT || "assets/streak.svg";
-const DEMO = process.env.STREAK_DEMO; // série simulée, pour tester le rendu
+const DEMO = process.env.STREAK_DEMO; // simulated streak, to test the rendering
 
-// Couleur de l'anneau selon le nombre de jours de série. A partir de 9 jours : même couleur, flammes au maximum.
+// Ring color according to the number of streak days. From 9 days on: same color, flames at maximum.
 const STEPS = [
   "#3fb950", // 1 vert
-  "#1f8a3b", // 2 vert foncé
+  "#1f8a3b", // 2 dark green
   "#f5d90a", // 3 jaune
-  "#d4a800", // 4 jaune foncé
+  "#d4a800", // 4 dark yellow
   "#ff9f1a", // 5 orange
-  "#f06a00", // 6 orange foncé
+  "#f06a00", // 6 dark orange
   "#ff3b30", // 7 rouge
-  "#c1121f", // 8 rouge foncé
-  "#c1121f", // 9+ rouge foncé, flammes maximales
+  "#c1121f", // 8 dark red
+  "#c1121f", // 9+ dark red, maximum flames
 ];
-const NONE = "#6e7781"; // aucune série en cours
+const NONE = "#6e7781"; // no current streak
 
-// ---- Données ----
+// ---- Data ----
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const fmt = (iso, withYear = false) => {
   const [y, m, d] = iso.split("-").map(Number);
@@ -32,8 +32,8 @@ const fmt = (iso, withYear = false) => {
 };
 const range = (a, b) => (a === b ? fmt(a) : `${fmt(a)} - ${fmt(b)}`);
 
-// Source des données : le calendrier PUBLIC du profil (github.com/users/<login>/contributions), celui que tout le monde voit.
-// Il inclut les contributions privées (si l'option du profil est activée), contrairement à l'API avec un token limité.
+// Data source: the PUBLIC profile calendar (github.com/users/<login>/contributions), the one everybody sees.
+// It includes private contributions (if the profile option is enabled), unlike the API with a limited token.
 async function retry(fn, tries = 3) {
   let last;
   for (let i = 1; i <= tries; i++) {
@@ -41,7 +41,7 @@ async function retry(fn, tries = 3) {
       return await fn();
     } catch (e) {
       last = e;
-      if (i < tries) await new Promise((r) => setTimeout(r, 2000 * i)); // nouvel essai après 2 s, puis 4 s
+      if (i < tries) await new Promise((r) => setTimeout(r, 2000 * i)); // retry after 2 s, then 4 s
     }
   }
   throw last;
@@ -50,7 +50,7 @@ async function retry(fn, tries = 3) {
 async function created() {
   const headers = { "User-Agent": "profile-streak", ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}) };
   const res = await fetch(`https://api.github.com/users/${LOGIN}`, { headers });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur /users/${LOGIN}`);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} on /users/${LOGIN}`);
   return new Date((await res.json()).created_at);
 }
 
@@ -58,7 +58,7 @@ async function yearDays(year) {
   const res = await fetch(`https://github.com/users/${LOGIN}/contributions?from=${year}-01-01&to=${year}-12-31`, {
     headers: { "User-Agent": "profile-streak" },
   });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur le calendrier ${year}`);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} on calendar ${year}`);
   const html = await res.text();
   const dateOf = new Map();
   for (const m of html.matchAll(/data-date="(\d{4}-\d{2}-\d{2})"[^>]*?id="(contribution-day-component-[\d-]+)"/g)) dateOf.set(m[2], m[1]);
@@ -69,7 +69,7 @@ async function yearDays(year) {
     const num = /^([\d,]+) contribution/.exec(m[2]);
     out.push({ date, count: num ? Number(num[1].replace(/,/g, "")) : 0 });
   }
-  if (!out.length) throw new Error(`calendrier ${year} illisible : le format de la page GitHub a peut-etre change`);
+  if (!out.length) throw new Error(`calendar ${year} unreadable: the GitHub page format may have changed`);
   return out;
 }
 
@@ -90,7 +90,7 @@ async function loadDays() {
 }
 
 function streaks(days) {
-  // plus longue série
+  // longest streak
   let best = { len: 0, start: "", end: "" }, run = null;
   for (const d of days) {
     if (d.count > 0) {
@@ -98,7 +98,7 @@ function streaks(days) {
       if (run.len > best.len) best = run;
     } else run = null;
   }
-  // série en cours : si aujourd'hui n'a pas encore de contribution, la série d'hier n'est pas perdue
+  // current streak: if today has no contribution yet, yesterday's streak is not lost
   let i = days.length - 1;
   if (i >= 0 && days[i].count === 0) i--;
   let cur = { len: 0, start: "", end: "" };
@@ -136,11 +136,11 @@ const mix = (hex, t) => {
 
 const W = 640, H = 215, CY = 100, R = 40;
 
-// Flamme UNIQUE qui enveloppe le cercle : un seul corps de feu, épais en haut avec une grande pointe qui se balance,
-// plus fin sur les côtés et en bas, avec des ondulations qui remontent le long des flancs pour se fondre dans la pointe.
-// Plus la série est longue, plus la flamme est haute et vive. Animation SMIL en boucle continue (12 formes).
-const FLAME_PTS = 120; // points de la silhouette
-const FLAME_FRAMES = 12; // formes successives de l'animation
+// SINGLE flame enveloping the circle: one body of fire, thick at the top with a big swaying tip,
+// thinner on the sides and at the bottom, with ripples running up the flanks and merging into the tip.
+// The longer the streak, the taller and more vivid the flame. SMIL animation in a continuous loop (12 shapes).
+const FLAME_PTS = 120; // points of the silhouette
+const FLAME_FRAMES = 12; // successive shapes of the animation
 function rng(seed) {
   let a = seed >>> 0;
   return () => {
@@ -150,7 +150,7 @@ function rng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-// courbe fermée lisse (Catmull-Rom converti en Bézier) passant par tous les points
+// smooth closed curve (Catmull-Rom converted to Bézier) passing through all the points
 function smoothClosed(pts) {
   const n = pts.length;
   const f = (v) => v.toFixed(1);
@@ -162,35 +162,35 @@ function smoothClosed(pts) {
   return d + "Z";
 }
 function flameD(cx, level, ampScale, hole, f, phase) {
-  const amp = Math.min(50, 14 + 4 * level) * ampScale; // hauteur maximale (50 : limite de la carte)
+  const amp = Math.min(50, 14 + 4 * level) * ampScale; // maximum height (50: card limit)
   const w = (2 * Math.PI * f) / FLAME_FRAMES;
-  const sway = 0.2 * Math.sin(w + phase) + 0.08 * Math.sin(2 * w + 2 * phase); // balancement de la pointe (radians)
-  const flick = 0.93 + 0.07 * Math.sin(w + phase + 0.5); // la hauteur de la pointe vacille très légèrement
+  const sway = 0.2 * Math.sin(w + phase) + 0.08 * Math.sin(2 * w + 2 * phase); // sway of the tip (radians)
+  const flick = 0.93 + 0.07 * Math.sin(w + phase + 0.5); // the height of the tip flickers very slightly
   const pts = [];
   for (let i = 0; i < FLAME_PTS; i++) {
     const th = (2 * Math.PI * i) / FLAME_PTS - Math.PI / 2;
-    let delta = th - (-Math.PI / 2 + sway); // écart avec la direction de la pointe
+    let delta = th - (-Math.PI / 2 + sway); // angle difference with the direction of the tip
     delta = Math.atan2(Math.sin(delta), Math.cos(delta));
     const d = Math.abs(delta);
-    const body = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.cos(delta), 1.4); // enveloppe tout le cercle, plus épaisse en haut
-    const ripple = 1 + 0.13 * Math.sin(4 * d + w + phase) + 0.08 * Math.sin(7 * d - 2 * w + 2 * phase); // ondulations qui se croisent, comme les remous d'un feu
+    const body = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.cos(delta), 1.4); // wraps the whole circle, thicker at the top
+    const ripple = 1 + 0.13 * Math.sin(4 * d + w + phase) + 0.08 * Math.sin(7 * d - 2 * w + 2 * phase); // crossing ripples, like the eddies of a fire
     const tip = Math.pow(Math.max(0, 1 - d / 0.9), 2.2); // UNE seule grande pointe
     const r = R + 3 + amp * 0.32 * body * ripple + amp * 0.68 * tip * flick;
     pts.push([cx + r * Math.cos(th), CY + r * Math.sin(th)]);
   }
-  // silhouette + trou circulaire (fill-rule evenodd) pour que l'intérieur de l'anneau reste vide
+  // silhouette + circular hole (fill-rule evenodd) so the inside of the ring stays empty
   return `${smoothClosed(pts)}M${(cx - hole).toFixed(1)},${CY}a${hole},${hole} 0 1,0 ${2 * hole},0a${hole},${hole} 0 1,0 ${-2 * hole},0Z`;
 }
 const flameLayer = (cx, level, ampScale, hole, fill, opacity, seed) => {
-  const phase = seed * 0.37; // chaque couche est décalée dans le temps
+  const phase = seed * 0.37; // each layer is shifted in time
   const ds = Array.from({ length: FLAME_FRAMES }, (_, f) => flameD(cx, level, ampScale, hole, f, phase));
-  const dur = ((4.4 - 0.1 * level) * (1 + (seed % 7) * 0.06)).toFixed(2); // lent, et désynchronisé d'une couche à l'autre
+  const dur = ((4.4 - 0.1 * level) * (1 + (seed % 7) * 0.06)).toFixed(2); // slow, and out of sync from one layer to the next
   return `<path fill-rule="evenodd" fill="${fill}" opacity="${opacity}" d="${ds[0]}"><animate attributeName="d" dur="${dur}s" repeatCount="indefinite" values="${[...ds, ds[0]].join(";")}"/><animate attributeName="opacity" values="${opacity};${(opacity * 0.9).toFixed(2)};${opacity};${(opacity * 0.95).toFixed(2)};${opacity}" dur="${(2.3 * (1 + (seed % 5) * 0.09)).toFixed(2)}s" repeatCount="indefinite"/></path>`;
 };
 
-// Série à 0 : le feu est éteint. 3 filets de fumée bien répartis sur le haut du cercle et 2 étincelles qui s'essoufflent.
+// Streak at 0: the fire is out. 3 wisps of smoke evenly spread over the top of the circle and 2 fading sparks.
 function smokeFx(cx) {
-  const onRing = (dx) => CY - Math.sqrt(R * R - dx * dx) - 1; // y du haut de l'anneau à cette abscisse
+  const onRing = (dx) => CY - Math.sqrt(R * R - dx * dx) - 1; // y of the top of the ring at this x
   const wisps = [[-26, 0, -5], [0, 1.9, 0], [26, 3.4, 5]]
     .map(([dx, delay, drift]) => `<circle class="sm" style="--dx:${drift}px;animation-delay:-${delay}s" cx="${cx + dx}" cy="${onRing(dx)}" r="5" fill="#8b949e"/>`)
     .join("");
@@ -200,13 +200,13 @@ function smokeFx(cx) {
   return `<g filter="url(#smk)">${wisps}</g>${sparks}`;
 }
 
-// Braises : de petites étincelles qui montent de la couronne de feu et s'éteignent (plus il y a de jours, plus il y en a).
+// Embers: small sparks rising from the crown of fire and dying out (the more days, the more of them).
 function embers(cx, level, color, rainbow) {
-  const n = 2 + Math.round(level * 0.6); // 3 à 8 braises
+  const n = 2 + Math.round(level * 0.6); // 3 to 8 embers
   const rand = rng(97);
   let out = "";
   for (let i = 0; i < n; i++) {
-    const a = -Math.PI / 2 + (rand() - 0.5) * 2.4; // autour du sommet de l'anneau
+    const a = -Math.PI / 2 + (rand() - 0.5) * 2.4; // around the top of the ring
     const r = R + 8 + rand() * 16;
     const fill = rainbow ? `hsl(${Math.round(rand() * 360)} 100% 65%)` : mix(color, 0.45 + rand() * 0.45);
     out +=
@@ -216,9 +216,9 @@ function embers(cx, level, color, rainbow) {
   return out;
 }
 
-// Un anneau avec sa flamme : la couleur et la taille de la flamme dépendent du nombre de jours (même règle pour la série en cours et la plus longue).
+// A ring with its flame: the color and size of the flame depend on the number of days (same rule for the current and the longest streak).
 function ring(cx, n, title, dates, id) {
-  const rainbow = n > 9; // au-dessus de 9 jours : arc-en-ciel animé
+  const rainbow = n > 9; // above 9 days: animated rainbow
   const color = n === 0 ? NONE : rainbow ? "#c084fc" : STEPS[Math.min(n, 9) - 1];
   const level = Math.min(n, 10);
   const amp = Math.min(50, 14 + 4 * level);
@@ -283,4 +283,4 @@ ${ring(534, data.best.len, "Longest Streak", data.best, "b")}
 `;
 
 writeFileSync(OUTPUT, svg);
-console.log(`OK : série en cours ${data.cur.len} j, plus longue ${data.best.len} j, total ${data.total} (année ${data.year}, mois ${data.month}) -> ${OUTPUT}`);
+console.log(`OK: current streak ${data.cur.len} d, longest ${data.best.len} d, total ${data.total} (year ${data.year}, month ${data.month}) -> ${OUTPUT}`);

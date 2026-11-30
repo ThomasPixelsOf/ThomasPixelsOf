@@ -1,4 +1,4 @@
-// Page officielle de chaque technologie : un clic sur son badge dans le README ouvre ce lien.
+// Official page of each technology: clicking its badge in the README opens this link.
 export const LINKS = {
   "Java": "https://www.java.com/",
   "TypeScript": "https://www.typescriptlang.org/",

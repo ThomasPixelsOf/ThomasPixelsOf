@@ -1,5 +1,5 @@
-// Page officielle de chaque langage : un clic sur son nom dans la carte "Most Used Languages" ouvre ce lien.
-// Langage absent de cette liste : recherche Wikipedia du langage (jamais de lien cassé).
+// Official page of each language: clicking its name in the "Most Used Languages" card opens this link.
+// Language missing from this list: Wikipedia search for the language (never a broken link).
 export const LANG_LINKS = {
   TypeScript: "https://www.typescriptlang.org/",
   TSX: "https://www.typescriptlang.org/docs/handbook/jsx.html",

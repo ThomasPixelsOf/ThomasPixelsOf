@@ -1,6 +1,6 @@
-// Badges maison : même style "plastic" que shields.io (hauteur 18, coins arrondis, reflet), pour les technos qui n'ont
-// pas de logo officiel chez shields.io. Chaque badge est un SVG généré dans assets/badges/ par tech.mjs.
-// Les logos sont des glyphes simples dessinés ici (carré de 14 x 14). FG = couleur du texte, BG = couleur du badge.
+// Homemade badges: same "plastic" style as shields.io (height 18, rounded corners, highlight), for technologies that have
+// no official logo on shields.io. Each badge is an SVG generated in assets/badges/ by tech.mjs.
+// The logos are simple glyphs drawn here (14 x 14 square). FG = text color, BG = badge color.
 
 const GLYPHS = {
   fluent: '<rect x="1.5" y="1.5" width="5" height="5" rx="1" fill="FG"/><rect x="7.5" y="1.5" width="5" height="5" rx="1" fill="FG"/><rect x="1.5" y="7.5" width="5" height="5" rx="1" fill="FG"/><rect x="7.5" y="7.5" width="5" height="5" rx="1" fill="FG"/>',
@@ -21,7 +21,7 @@ const GLYPHS = {
   branch: '<circle cx="3" cy="7" r="1.6" fill="FG"/><circle cx="11" cy="3.4" r="1.6" fill="FG"/><circle cx="11" cy="10.6" r="1.6" fill="FG"/><path d="M4.4 6.4 9.7 3.8M4.4 7.6l5.3 2.6" stroke="FG" stroke-width="1.3"/>',
 };
 
-// nom affiché -> { color: fond du badge, glyph, text: couleur du texte (blanc par défaut) }
+// displayed name -> { color: badge background, glyph, text: text color (white by default) }
 export const CUSTOM = {
   "Fluent UI": { color: "#0078D4", glyph: "fluent" },
   "systemd": { color: "#2E9E5B", glyph: "gear" },
@@ -43,7 +43,7 @@ export const CUSTOM = {
 
 export const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-// largeur approximative du texte en Verdana 11 px
+// approximate text width in Verdana 11 px
 const textWidth = (t) =>
   [...t].reduce((a, c) => a + ("il.,:;'|!tfjI ".includes(c) ? 3.6 : "mwMW@".includes(c) ? 9.6 : /[A-Z0-9]/.test(c) ? 7.4 : 6.5), 0);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
