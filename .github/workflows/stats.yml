@@ -7,10 +7,7 @@ on:
   push:
     branches: [main]
     paths: # relance quand les scripts changent
-      - tech.mjs
-      - stats.mjs
-      - streak.mjs
-      - stats-card.mjs
+      - scripts/**
       - .github/workflows/stats.yml
 
 permissions:
@@ -34,25 +31,25 @@ jobs:
 
       # Le token (secret GH_STATS_TOKEN) permet de lire aussi tes repos privés.
       - name: Update tech stack badges
-        run: node tech.mjs
+        run: node scripts/tech.mjs
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
 
       - name: Generate language card
-        run: node stats.mjs
+        run: node scripts/stats.mjs
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
 
       # Cartes stats et streak : une erreur ici ne bloque pas le reste.
       - name: Generate stats card
         continue-on-error: true
-        run: node stats-card.mjs
+        run: node scripts/stats-card.mjs
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
 
       - name: Generate streak card
         continue-on-error: true
-        run: node streak.mjs
+        run: node scripts/streak.mjs
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
 
@@ -62,7 +59,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in README.md tech-history.json metrics.plugin.languages.svg stats-card.svg streak.svg; do
+          for f in README.md scripts/tech-history.json assets/languages.svg assets/stats-card.svg assets/streak.svg; do
             [ -f "$f" ] && git add "$f"
           done
           if git diff --cached --quiet; then

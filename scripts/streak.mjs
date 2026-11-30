@@ -1,4 +1,4 @@
-// Génère streak.svg : carte "Current Streak" avec un anneau dont la couleur dépend de la série
+// Génère assets/streak.svg : carte "Current Streak" avec un anneau dont la couleur dépend de la série
 // (vert -> rouge foncé sur 9 jours) et des flammes animées autour du cercle.
 // Node 20+, aucune dépendance. Aucun token requis (calendrier public du profil).
 // Aperçu sans réseau : STREAK_DEMO=5 STREAK_OUT=/chemin/demo.svg node streak.mjs
@@ -7,7 +7,7 @@ import { writeFileSync } from "node:fs";
 
 const TOKEN = process.env.GH_STATS_TOKEN;
 const LOGIN = process.env.GH_OWNER || "ThomasPixelsOf";
-const OUTPUT = process.env.STREAK_OUT || "streak.svg";
+const OUTPUT = process.env.STREAK_OUT || "assets/streak.svg";
 const DEMO = process.env.STREAK_DEMO; // série simulée, pour tester le rendu
 
 // Couleur de l'anneau selon le nombre de jours de série. A partir de 9 jours : même couleur, flammes au maximum.

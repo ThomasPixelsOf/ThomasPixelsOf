@@ -1,6 +1,6 @@
 # Rangs de la carte GitHub Stats
 
-L'étoile évolue avec le rang : plus il monte, plus elle brille. Les chiffres de ces aperçus sont des **valeurs d'exemple**, seule l'étoile compte ici. La vraie carte est `stats-card.svg` à la racine.
+L'étoile évolue avec le rang : plus il monte, plus elle brille. Les chiffres de ces aperçus sont des **valeurs d'exemple**, seule l'étoile compte ici. La vraie carte est `assets/stats-card.svg`.
 
 | Rang | Aperçu |
 |---|---|

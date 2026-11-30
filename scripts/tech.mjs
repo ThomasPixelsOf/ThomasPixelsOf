@@ -16,7 +16,7 @@ if (!TOKEN) console.log("GH_STATS_TOKEN absent : repos publics uniquement.");
 
 // ---- Réglages ----
 const README = "README.md";
-const HISTORY = "tech-history.json";
+const HISTORY = "scripts/tech-history.json";
 const START = "<!-- TECH-START -->";
 const END = "<!-- TECH-END -->";
 const EXCLUDE_FORKS = true;
@@ -294,7 +294,7 @@ const sections = [...GROUPS, ["Other", others]]
 const wanted = [...wantedSet];
 const note =
   "<!-- Bloc généré automatiquement par tech.mjs : toute modification ici sera écrasée. " +
-  "Ajoute un topic GitHub ou du code dans un repo, ou retire un badge dans tech-history.json. -->";
+  "Ajoute un topic GitHub ou du code dans un repo, ou retire un badge dans scripts/tech-history.json. -->";
 const block = `${START}\n${note}\n${sections.join("\n\n")}\n${END}`;
 
 const current = readFileSync(README, "utf8");

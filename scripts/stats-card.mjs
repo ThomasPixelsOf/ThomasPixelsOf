@@ -1,4 +1,4 @@
-// Génère stats-card.svg : carte "GitHub Stats" (commits de l'année ET commits au total, PRs, issues, repos contribués)
+// Génère assets/stats-card.svg : carte "GitHub Stats" (commits de l'année ET commits au total, PRs, issues, repos contribués)
 // avec le rang calculé comme github-readme-stats. Pas de "Total Stars Earned".
 // Node 20+, aucune dépendance. Variable d'environnement : GH_STATS_TOKEN (lecture des contributions).
 // Aperçu sans réseau : STATS_DEMO=1 STATS_OUT=/chemin/demo.svg node stats-card.mjs
@@ -14,7 +14,7 @@ process.on("uncaughtException", (e) => {
 
 const TOKEN = process.env.GH_STATS_TOKEN;
 const LOGIN = process.env.GH_OWNER || "ThomasPixelsOf";
-const OUTPUT = process.env.STATS_OUT || "stats-card.svg";
+const OUTPUT = process.env.STATS_OUT || "assets/stats-card.svg";
 const DEMO = process.env.STATS_DEMO;
 
 async function gql(query, variables) {

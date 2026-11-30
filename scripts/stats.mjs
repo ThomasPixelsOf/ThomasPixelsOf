@@ -1,4 +1,4 @@
-// Génère metrics.plugin.languages.svg : langages de tous tes repos (publics + privés).
+// Génère assets/languages.svg : langages de tous tes repos (publics + privés).
 // Node 20+, aucune dépendance. Token requis dans la variable d'environnement GH_STATS_TOKEN.
 
 import { writeFileSync } from "node:fs";
@@ -12,7 +12,7 @@ const EXCLUDE_ARCHIVED = true;
 const EXCLUDE_LANGS = new Set([]); // ex: ["HTML", "CSS", "Jupyter Notebook"]
 const EXCLUDE_REPOS = new Set([]); // ex: ["ThomasPixelsOf/old-stuff"]
 const TOP = 8;
-const OUTPUT = "metrics.plugin.languages.svg";
+const OUTPUT = "assets/languages.svg";
 // -------------------
 
 const headers = {
