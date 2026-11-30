@@ -8,7 +8,9 @@
 // Node 20+, aucune dépendance. Variable d'environnement : GH_STATS_TOKEN (Metadata + Contents en lecture).
 // Sans token, seuls les repos publics sont lus (utile pour tester en local).
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { CUSTOM, customBadge, slugOf } from "./custom-badges.mjs";
+import { LINKS } from "./tech-links.mjs";
 
 const TOKEN = process.env.GH_STATS_TOKEN;
 const OWNER = process.env.GH_OWNER || "ThomasPixelsOf";
@@ -89,18 +91,19 @@ const CATALOG = {
   "Express.js": `https://img.shields.io/badge/express.js-%23404d59.svg?${S}&logo=express&logoColor=%2361DAFB`,
   "Vitest": `https://img.shields.io/badge/vitest-6E9F18?${S}&logo=vitest&logoColor=white`,
   "Testing Library": `https://img.shields.io/badge/Testing_Library-E33332?${S}&logo=testinglibrary&logoColor=white`,
-  "Supertest": `https://img.shields.io/badge/supertest-%23009688?${S}&logo=npm&logoColor=white`,
-  "systemd": `https://img.shields.io/badge/systemd-30D475?${S}&logo=linux&logoColor=white`,
-  "VS Code Extension": `https://img.shields.io/badge/VS_Code_Extension-007ACC?${S}&logo=vscodium&logoColor=white`,
   "Browser Extension": `https://img.shields.io/badge/Browser_Extension-4285F4?${S}&logo=googlechrome&logoColor=white`,
-  "Fluent UI": `https://img.shields.io/badge/Fluent_UI-0078D4?${S}&logo=react&logoColor=white`,
   "React Router": `https://img.shields.io/badge/React_Router-CA4245?${S}&logo=reactrouter&logoColor=white`,
-  "Helmet": `https://img.shields.io/badge/helmet-%23000000?${S}&logo=npm&logoColor=white`,
-  "bcrypt": `https://img.shields.io/badge/bcrypt-%23338033?${S}&logo=npm&logoColor=white`,
-  "otplib": `https://img.shields.io/badge/otplib-%23FF6F00?${S}&logo=npm&logoColor=white`,
-  "happy-dom": `https://img.shields.io/badge/happy--dom-%23FFC107?${S}&logo=npm&logoColor=black`,
+  "Tailscale": `https://img.shields.io/badge/tailscale-%23242424?${S}&logo=tailscale&logoColor=white`,
+  "Ollama": `https://img.shields.io/badge/ollama-%23000000?${S}&logo=ollama&logoColor=white`,
+  "Zod": `https://img.shields.io/badge/zod-%233E67B1?${S}&logo=zod&logoColor=white`,
+  "Claude Code": `https://img.shields.io/badge/Claude_Code-D97757?${S}&logo=claude&logoColor=white`,
+  "Electron Builder": `https://img.shields.io/badge/electron--builder-%23191970?${S}&logo=electronbuilder&logoColor=white`,
 };
 
+
+// Badges maison (technos sans logo officiel chez shields.io) : leur fichier n'est créé que si la techno est réellement présente dans tes repos.
+const badgeFile = (name) => `assets/badges/${slugOf(name)}.svg`;
+for (const name of Object.keys(CUSTOM)) CATALOG[name] = badgeFile(name);
 
 // Les langages ne sont pas affichés dans le Tech Stack : la carte "Most Used Languages" les montre déjà.
 const LANGUAGES = new Set([
@@ -123,6 +126,7 @@ const FILE_RULES = [
   [/\.user\.js$/, ["Tampermonkey"]],
   [/(^|\/)nginx[^/]*\.conf$/, ["Nginx"]],
   [/\.(service|timer)$/, ["systemd"]],
+  [/\.wgsl$/, ["WGSL"]],
   [/(^|\/)vitest\.config\.[cm]?[jt]s$/, ["Vitest"]],
   [/\.(sqlite3?|db3?)$/, ["SQLite"]],
   [/(^|\/)azure-pipelines\.ya?ml$|\.bicep$/, ["Azure"]],
@@ -156,13 +160,24 @@ const NPM_DEPS = [
   [/^bcrypt(js)?$/, "bcrypt"],
   [/^otplib$/, "otplib"],
   [/^happy-dom$/, "happy-dom"],
+  [/^(ws|socket\.io)$/, "WebSocket"],
+  [/^zod$/, "Zod"],
+  [/^jsdom$/, "jsdom"],
+  [/^electron-builder$/, "Electron Builder"],
+  [/^ollama$/, "Ollama"],
+  [/^groq-sdk$/, "Groq"],
 ];
 const CARGO_DEPS = [
+  [/^\s*(egui|eframe)\b/m, "egui"],
+  [/^\s*wgpu\b/m, "wgpu"],
   [/^\s*bevy\b/m, "Bevy"],
   [/^\s*jsonwebtoken\b/m, "JWT"],
   [/^\s*(rusqlite|sqlx)\b/m, "SQLite"],
 ];
 const PY_DEPS = [
+  [/^\s*["']?(pymupdf|fitz)\b/im, "PyMuPDF"],
+  [/^\s*["']?groq\b/im, "Groq"],
+  [/^\s*["']?ollama\b/im, "Ollama"],
   [/^\s*["']?flask\b/im, "Flask"],
   [/^\s*["']?(pyside\d*|pyqt\d*)\b/im, "Qt"],
   [/^\s*["']?selenium\b/im, "Selenium"],
@@ -306,14 +321,25 @@ if (!existsSync(HISTORY) || readFileSync(HISTORY, "utf8") !== historyText) write
 // Un badge absent de toutes les catégories est placé dans "Other" à la fin.
 const GROUPS = [
   ["Runtime & Web", [".Net", "Bun", "Electron.js", "Express.js", "Flask", "JWT", "Nginx", "NodeJS", "NPM", "React", "SQLite", "Tampermonkey", "Vite"]],
-  ["Libraries", ["bcrypt", "Fluent UI", "happy-dom", "Helmet", "otplib", "React Router"]],
-  ["Graphics & Native", ["Android", "Bevy", "CMake", "FFmpeg", "Gradle", "nVIDIA", "OpenGL", "Qt", "Unreal Engine", "WebGL"]],
+  ["Libraries", ["bcrypt", "Fluent UI", "happy-dom", "Helmet", "jsdom", "otplib", "PyMuPDF", "React Router", "WebSocket", "Zod"]],
+  ["Graphics & Native", ["Android", "Bevy", "CMake", "egui", "FFmpeg", "Gradle", "nVIDIA", "OpenGL", "Qt", "Unreal Engine", "WebGL", "wgpu", "WGSL"]],
   ["Cloud", ["Azure", "Cloudflare", "Docker", "Firebase", "GitHub Actions"]],
   ["Testing", ["Playwright", "Selenium", "Supertest", "Testing Library", "Vitest"]],
-  ["Tools", ["Browser Extension", "Confluence", "Git", "Jira", "Notion", "Power Bi", "VS Code Extension"]],
-  ["Systems & Self-hosting", ["Bitwarden", "Home Assistant", "Pi-Hole", "Plex", "Prometheus", "Raspberry Pi", "systemd", "TOR", "XFCE"]],
+  ["Tools", ["Browser Extension", "Confluence", "Electron Builder", "Git", "Jira", "Notion", "Power Bi", "VS Code Extension"]],
+  ["AI & LLM", ["Claude Code", "Groq", "Ollama", "OpenRouter"]],
+  ["Systems & Self-hosting", ["Bitwarden", "Home Assistant", "Pi-Hole", "Plex", "Prometheus", "Raspberry Pi", "systemd", "Tailscale", "TOR", "XFCE"]],
 ];
+for (const b of Object.keys(CATALOG)) if (!LINKS[b]) console.log("::warning title=tech::badge sans lien officiel : " + b);
 const wantedSet = new Set(Object.keys(CATALOG).filter((b) => history[b] && !LANGUAGES.has(b)));
+// Les badges maison ne sont créés que pour les technos réellement présentes dans tes repos ; les fichiers devenus inutiles sont supprimés.
+mkdirSync("assets/badges", { recursive: true });
+for (const [name, def] of Object.entries(CUSTOM)) {
+  const file = badgeFile(name);
+  if (wantedSet.has(name)) {
+    const svg = customBadge(name, def);
+    if (!existsSync(file) || readFileSync(file, "utf8") !== svg) writeFileSync(file, svg);
+  } else if (existsSync(file)) rmSync(file);
+}
 const grouped = new Set(GROUPS.flatMap(([, items]) => items));
 const others = [...wantedSet].filter((b) => !grouped.has(b)).sort((a, b) => a.localeCompare(b));
 // Disposition des titres de catégories : "A" gras au-dessus, "B" gras en ligne, "C" titre h4, "H3" titre h3.
@@ -331,7 +357,7 @@ const labelOf = (b) => history[b]?.label || b;
 const sections = [...GROUPS, ["Other", others]]
   .map(([title, items]) => [title, items.filter((b) => wantedSet.has(b))])
   .filter(([, items]) => items.length > 0)
-  .map(([title, items]) => `${titleFor(title)}${items.map((b) => `<img alt="${labelOf(b)}" src="${CATALOG[b]}" height="${BADGE_HEIGHT}">${tag(b)}`).join("\n")}`);
+  .map(([title, items]) => `${titleFor(title)}${items.map((b) => `<a href="${LINKS[b]}"><img alt="${labelOf(b)}" src="${CATALOG[b]}" height="${BADGE_HEIGHT}"></a>${tag(b)}`).join("\n")}`);
 const wanted = [...wantedSet];
 const note =
   "<!-- Bloc généré automatiquement par tech.mjs : toute modification ici sera écrasée. " +

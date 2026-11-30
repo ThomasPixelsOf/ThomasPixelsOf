@@ -64,6 +64,7 @@ jobs:
           for f in README.md scripts/tech-history.json assets/languages.svg assets/stats-card.svg assets/streak.svg; do
             [ -f "$f" ] && git add "$f"
           done
+          git add -A assets/badges 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Aucun changement"
             exit 0
