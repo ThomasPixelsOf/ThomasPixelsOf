@@ -136,11 +136,11 @@ const mix = (hex, t) => {
 
 const W = 640, H = 215, CY = 100, R = 40;
 
-// Flamme UNIFIEE façon visualiseur audio circulaire (style NCS) : une seule forme fluide autour de l'anneau,
-// dont chaque zone monte et descend à son propre rythme comme une bande de fréquences. Plus la série est longue,
-// plus la flamme est haute et rapide. Symétrique gauche/droite, plus haute en haut. Animation SMIL (8 formes en boucle).
-const FLAME_BANDS = 96; // "bandes de fréquences" autour du cercle
-const FLAME_FRAMES = 8; // formes successives de l'animation
+// Flamme UNIQUE qui enveloppe le cercle : un seul corps de feu, épais en haut avec une grande pointe qui se balance,
+// plus fin sur les côtés et en bas, avec des ondulations qui remontent le long des flancs pour se fondre dans la pointe.
+// Plus la série est longue, plus la flamme est haute et vive. Animation SMIL en boucle continue (12 formes).
+const FLAME_PTS = 120; // points de la silhouette
+const FLAME_FRAMES = 12; // formes successives de l'animation
 function rng(seed) {
   let a = seed >>> 0;
   return () => {
@@ -149,19 +149,6 @@ function rng(seed) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-function bandFrames(seed) {
-  const rand = rng(seed);
-  const half = FLAME_BANDS / 2;
-  const frames = [];
-  for (let f = 0; f < FLAME_FRAMES; f++) {
-    const raw = Array.from({ length: half + 1 }, () => rand());
-    // lissage léger entre bandes voisines : des "langues" larges plutôt que du bruit
-    const sm = raw.map((v, j) => 0.4 * v + 0.3 * (raw[j === 0 ? 1 : j - 1] + raw[j === half ? half - 1 : j + 1]));
-    const peak = Math.max(...sm);
-    frames.push(Array.from({ length: FLAME_BANDS }, (_, j) => sm[j <= half ? j : FLAME_BANDS - j] / peak)); // miroir gauche/droite, normalisé
-  }
-  return frames;
 }
 // courbe fermée lisse (Catmull-Rom converti en Bézier) passant par tous les points
 function smoothClosed(pts) {
@@ -174,33 +161,40 @@ function smoothClosed(pts) {
   }
   return d + "Z";
 }
-function flameD(cx, level, ampScale, hole, frame) {
+function flameD(cx, level, ampScale, hole, f, phase) {
   const amp = Math.min(50, 14 + 4 * level) * ampScale; // hauteur maximale (50 : limite de la carte)
-  const pts = frame.map((v, j) => {
-    const th = (2 * Math.PI * j) / FLAME_BANDS - Math.PI / 2; // j = 0 : en haut
-    const up = 0.5 + 0.5 * Math.cos(th + Math.PI / 2); // 1 en haut, 0 en bas
-    const env = 0.45 + 0.55 * up;
-    const r = R + 2 + amp * env * Math.pow(v, 1.35); // puissance > 1 : peu de pointes très hautes, le reste bas
-    return [cx + r * Math.cos(th), CY + r * Math.sin(th)];
-  });
-  // forme extérieure + trou circulaire (fill-rule evenodd) pour que l'intérieur de l'anneau reste vide
+  const w = (2 * Math.PI * f) / FLAME_FRAMES;
+  const sway = 0.2 * Math.sin(w + phase) + 0.08 * Math.sin(2 * w + 2 * phase); // balancement de la pointe (radians)
+  const flick = 0.86 + 0.14 * Math.sin(2 * w + phase + 0.5); // la hauteur de la pointe vacille
+  const pts = [];
+  for (let i = 0; i < FLAME_PTS; i++) {
+    const th = (2 * Math.PI * i) / FLAME_PTS - Math.PI / 2;
+    let delta = th - (-Math.PI / 2 + sway); // écart avec la direction de la pointe
+    delta = Math.atan2(Math.sin(delta), Math.cos(delta));
+    const d = Math.abs(delta);
+    const body = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.cos(delta), 1.4); // enveloppe tout le cercle, plus épaisse en haut
+    const ripple = 1 + 0.22 * Math.sin(5 * d + w + phase); // ondulations qui remontent vers la pointe
+    const tip = Math.pow(Math.max(0, 1 - d / 0.9), 2.2); // UNE seule grande pointe
+    const r = R + 3 + amp * 0.32 * body * ripple + amp * 0.68 * tip * flick;
+    pts.push([cx + r * Math.cos(th), CY + r * Math.sin(th)]);
+  }
+  // silhouette + trou circulaire (fill-rule evenodd) pour que l'intérieur de l'anneau reste vide
   return `${smoothClosed(pts)}M${(cx - hole).toFixed(1)},${CY}a${hole},${hole} 0 1,0 ${2 * hole},0a${hole},${hole} 0 1,0 ${-2 * hole},0Z`;
 }
 const flameLayer = (cx, level, ampScale, hole, fill, opacity, seed) => {
-  const ds = bandFrames(seed).map((fr) => flameD(cx, level, ampScale, hole, fr));
-  const keyTimes = Array.from({ length: FLAME_FRAMES + 1 }, (_, i) => (i / FLAME_FRAMES).toFixed(3)).join(";");
-  const keySplines = Array.from({ length: FLAME_FRAMES }, () => "0.45 0 0.55 1").join(";");
-  const dur = (2.7 - 0.13 * level).toFixed(2); // plus la série est longue, plus ça bouge vite
-  return `<path fill-rule="evenodd" fill="${fill}" opacity="${opacity}" d="${ds[0]}"><animate attributeName="d" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keyTimes="${keyTimes}" keySplines="${keySplines}" values="${[...ds, ds[0]].join(";")}"/><animate attributeName="opacity" values="${opacity};${(opacity * 0.78).toFixed(2)};${opacity};${(opacity * 0.9).toFixed(2)};${opacity}" dur="0.8s" repeatCount="indefinite"/></path>`;
+  const phase = seed * 0.37; // chaque couche est décalée dans le temps
+  const ds = Array.from({ length: FLAME_FRAMES }, (_, f) => flameD(cx, level, ampScale, hole, f, phase));
+  const dur = (1.7 - 0.05 * level).toFixed(2); // plus la série est longue, plus ça bouge vite
+  return `<path fill-rule="evenodd" fill="${fill}" opacity="${opacity}" d="${ds[0]}"><animate attributeName="d" dur="${dur}s" repeatCount="indefinite" values="${[...ds, ds[0]].join(";")}"/><animate attributeName="opacity" values="${opacity};${(opacity * 0.82).toFixed(2)};${opacity};${(opacity * 0.9).toFixed(2)};${opacity}" dur="0.8s" repeatCount="indefinite"/></path>`;
 };
 
 // Série à 0 : le feu est éteint. 3 filets de fumée bien répartis sur le haut du cercle et 2 étincelles qui s'essoufflent.
 function smokeFx(cx) {
   const onRing = (dx) => CY - Math.sqrt(R * R - dx * dx) - 1; // y du haut de l'anneau à cette abscisse
-  const wisps = [[-26, 0, -7], [0, 1.9, 5], [26, 3.4, 8]]
+  const wisps = [[-26, 0, -5], [0, 1.9, 0], [26, 3.4, 5]]
     .map(([dx, delay, drift]) => `<circle class="sm" style="--dx:${drift}px;animation-delay:-${delay}s" cx="${cx + dx}" cy="${onRing(dx)}" r="5" fill="#8b949e"/>`)
     .join("");
-  const sparks = [[-14, 1.1, -3], [15, 2.4, 4]]
+  const sparks = [[-14, 1.1, -3], [15, 2.4, 3]]
     .map(([dx, delay, drift]) => `<circle class="sk" style="--dx:${drift}px;animation-delay:-${delay}s" cx="${cx + dx}" cy="${onRing(dx)}" r="1.5" fill="#ff9f1a"/>`)
     .join("");
   return `<g filter="url(#smk)">${wisps}</g>${sparks}`;
@@ -216,7 +210,7 @@ function embers(cx, level, color, rainbow) {
     const r = R + 8 + rand() * 16;
     const fill = rainbow ? `hsl(${Math.round(rand() * 360)} 100% 65%)` : mix(color, 0.45 + rand() * 0.45);
     out +=
-      `<circle class="em" style="--dx:${((rand() - 0.5) * 16).toFixed(1)}px;animation-delay:-${(rand() * 2.4).toFixed(2)}s;animation-duration:${(1.6 + rand()).toFixed(2)}s" ` +
+      `<circle class="em" style="--dx:${((r * Math.cos(a)) * 0.3 + (rand() - 0.5) * 3).toFixed(1)}px;animation-delay:-${(rand() * 2.4).toFixed(2)}s;animation-duration:${(1.6 + rand()).toFixed(2)}s" ` +
       `cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(CY + r * Math.sin(a)).toFixed(1)}" r="${(1 + rand() * 1.2).toFixed(1)}" fill="${fill}"/>`;
   }
   return out;
@@ -259,11 +253,11 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   .sub{font-size:12px}
   .sm{transform-box:fill-box;transform-origin:center;animation:sm 3.6s ease-out infinite}
   @keyframes sm{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:.26}100%{opacity:0;transform:translate(var(--dx),-48px) scale(2.6)}}
-  .sk{animation:sk 2.6s ease-out infinite}
+  .sk{transform-box:fill-box;transform-origin:center;animation:sk 2.6s ease-out infinite}
   @keyframes sk{0%{opacity:0;transform:translate(0,0)}12%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-32px) scale(.3)}}
   .fire{animation:fire 1.05s ease-in-out infinite}
   @keyframes fire{0%,100%{transform:scale(1,1) skewX(0deg)}20%{transform:scale(1.02,1.07) skewX(-2deg)}45%{transform:scale(.98,.94) skewX(1.5deg)}70%{transform:scale(1.02,1.06) skewX(2.5deg)}85%{transform:scale(1,.97) skewX(-1deg)}}
-  .em{animation:em 2s ease-out infinite}
+  .em{transform-box:fill-box;transform-origin:center;animation:em 2s ease-out infinite}
   @keyframes em{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),-30px) scale(.3)}}
   .rb{animation:hue 6s linear infinite}
   @keyframes hue{to{filter:hue-rotate(360deg)}}
