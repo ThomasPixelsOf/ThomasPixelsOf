@@ -1,8 +1,19 @@
 # 📊 GitHub Stats:
-<img src="assets/stats-card.svg" alt="GitHub stats"><br/>
-<img src="assets/streak.svg" alt="GitHub streak"><br/>
+<img src="assets/stats-card-text.svg" alt="GitHub stats" width="355" height="195" align="top"><a href="https://github.com/ThomasPixelsOf/ThomasPixelsOf/tree/main/previews/rank"><img src="assets/stats-card-rank.svg" alt="Rank (click: rank designs)" width="140" height="195" align="top"></a><br/>
+<img src="assets/streak-total.svg" alt="Total contributions" width="214" height="215" align="top"><a href="https://github.com/ThomasPixelsOf/ThomasPixelsOf/tree/main/previews/streak"><img src="assets/streak-current.svg" alt="Current streak (click: streak designs)" width="214" height="215" align="top"></a><a href="https://github.com/ThomasPixelsOf/ThomasPixelsOf/tree/main/previews/streak"><img src="assets/streak-longest.svg" alt="Longest streak (click: streak designs)" width="212" height="215" align="top"></a><br/>
 
-![](assets/languages.svg)
+<!-- LANGS-START -->
+<!-- Bloc généré automatiquement par stats.mjs : toute modification ici sera écrasée. -->
+<img src="assets/languages.svg" alt="Most Used Languages"><br/>
+<a href="https://www.markdownguide.org/"><img src="assets/lang/markdown.svg" alt="Markdown 24.9%" width="200" height="24" align="top"></a><a href="https://developer.mozilla.org/docs/Web/SVG"><img src="assets/lang/svg.svg" alt="SVG 0.6%" width="200" height="24" align="top"></a><br/>
+<a href="https://developer.mozilla.org/docs/Web/JavaScript"><img src="assets/lang/javascript.svg" alt="JavaScript 17.3%" width="200" height="24" align="top"></a><a href="https://www.gnu.org/software/bash/"><img src="assets/lang/shell.svg" alt="Shell 0.6%" width="200" height="24" align="top"></a><br/>
+<a href="https://www.typescriptlang.org/"><img src="assets/lang/typescript.svg" alt="TypeScript 16.2%" width="200" height="24" align="top"></a><a href="https://www.w3.org/TR/WGSL/"><img src="assets/lang/wgsl.svg" alt="WGSL 0.5%" width="200" height="24" align="top"></a><br/>
+<a href="https://www.typescriptlang.org/docs/handbook/jsx.html"><img src="assets/lang/tsx.svg" alt="TSX 15.5%" width="200" height="24" align="top"></a><a href="https://www.json.org/"><img src="assets/lang/json.svg" alt="JSON 0.4%" width="200" height="24" align="top"></a><br/>
+<a href="https://www.rust-lang.org/"><img src="assets/lang/rust.svg" alt="Rust 12.5%" width="200" height="24" align="top"></a><a href="https://jrsoftware.org/isinfo.php"><img src="assets/lang/inno-setup.svg" alt="Inno Setup 0.2%" width="200" height="24" align="top"></a><br/>
+<a href="https://developer.mozilla.org/docs/Web/JavaScript/Guide/Modules"><img src="assets/lang/mjs.svg" alt="MJS 7.1%" width="200" height="24" align="top"></a><a href="https://learn.microsoft.com/powershell/"><img src="assets/lang/powershell.svg" alt="PowerShell &lt;0.1%" width="200" height="24" align="top"></a><br/>
+<a href="https://developer.mozilla.org/docs/Web/CSS"><img src="assets/lang/css.svg" alt="CSS 2.8%" width="200" height="24" align="top"></a><a href="https://learn.microsoft.com/windows-server/administration/windows-commands/windows-commands"><img src="assets/lang/batchfile.svg" alt="Batchfile &lt;0.1%" width="200" height="24" align="top"></a><br/>
+<a href="https://developer.mozilla.org/docs/Web/HTML"><img src="assets/lang/html.svg" alt="HTML 1.4%" width="200" height="24" align="top"></a><br/>
+<!-- LANGS-END -->
 
 # 💻 Github Tech Stack :
 <!-- TECH-START -->

@@ -1,7 +1,8 @@
 // Génère assets/languages.svg : langages de tous tes repos (publics + privés).
 // Node 20+, aucune dépendance. Token requis dans la variable d'environnement GH_STATS_TOKEN.
 
-import { writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { linkOf } from "./lang-links.mjs";
 
 const TOKEN = process.env.GH_STATS_TOKEN;
 if (!TOKEN) throw new Error("GH_STATS_TOKEN manquant");
@@ -137,44 +138,86 @@ const colorOf = (name) =>
   `hsl(${[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)} 55% 55%)`;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+// ---- Rendu : une image (titre + barre) puis une petite image CLIQUABLE par langage, assemblées dans le README.
+// (Un lien ne peut pas vivre dans un SVG affiché via <img> : chaque langage est donc sa propre image, entourée d'un lien.)
 const W = 400, PAD = 20, BAR_W = W - PAD * 2;
-const ROW_H = 24, H = 70 + Math.ceil(top.length / 2) * ROW_H + PAD;
+const H = 70;
+const MIN_W = 3; // largeur minimale d'un segment : sans elle, les très petits langages s'écrasent dans l'arrondi et la barre paraît coupée à droite
+
+const total = top.reduce((a, b) => a + b.pct, 0);
+let widths = top.map((l) => (l.pct / total) * BAR_W);
+const nSmall = widths.filter((w) => w < MIN_W).length;
+const bigSum = widths.filter((w) => w >= MIN_W).reduce((a, b) => a + b, 0);
+const avail = BAR_W - nSmall * MIN_W;
+widths = widths.map((w) => (w < MIN_W ? MIN_W : (w * avail) / bigSum));
 
 let x = PAD;
 const bar = top
   .map((l, i) => {
-    const w = (l.pct / top.reduce((a, b) => a + b.pct, 0)) * BAR_W;
-    const seg = `<rect x="${x.toFixed(2)}" y="48" width="${w.toFixed(2)}" height="8" fill="${colorOf(l.name)}"/>`;
-    x += w;
+    const seg = `<rect x="${x.toFixed(2)}" y="48" width="${widths[i].toFixed(2)}" height="8" fill="${colorOf(l.name)}"/>`;
+    x += widths[i];
     return seg;
   })
   .join("");
 
-const legend = top
-  .map((l, i) => {
-    // ordre d'utilisation de haut en bas : colonne de gauche d'abord, puis colonne de droite
-    const rows = Math.ceil(top.length / 2);
-    const cx = PAD + Math.floor(i / rows) * (BAR_W / 2);
-    const cy = 82 + (i % rows) * ROW_H;
-    return `<circle cx="${cx + 5}" cy="${cy - 4}" r="5" fill="${colorOf(l.name)}"/>` +
-      `<text x="${cx + 16}" y="${cy}" font-size="12">${esc(l.name)} ${l.pct < 0.1 ? "&lt;0.1" : l.pct.toFixed(1)}%</text>`;
-  })
-  .join("");
-
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Ubuntu, Sans-Serif">
-<style>
-  .bg{fill:none;stroke:none}
+const STYLE = `<style>
   text{fill:#434d58}
   .title{font-size:16px;font-weight:600;fill:#8250df}
   @media (prefers-color-scheme: dark){text{fill:#c9d1d9} .title{fill:#a371f7}}
-</style>
-<rect class="bg" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="6"/>
+</style>`;
+const FONT = "Segoe UI, Ubuntu, Sans-Serif";
+
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FONT}">
+${STYLE}
 <text class="title" x="${PAD}" y="32">Most Used Languages :</text>
 <clipPath id="c"><rect x="${PAD}" y="48" width="${BAR_W}" height="8" rx="4"/></clipPath>
 <g clip-path="url(#c)">${bar}</g>
-${legend}
 </svg>
 `;
-
 writeFileSync(OUTPUT, svg);
-console.log(`OK : ${repos.length} repos, ${top.length} langages -> ${OUTPUT}`);
+
+// une image par langage : colonne de gauche = les plus utilisés (de haut en bas), colonne de droite = la suite
+const slug = (n) => n.toLowerCase().replace(/\+/g, "plus").replace(/#/g, "sharp").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const pctText = (p) => (p < 0.1 ? "&lt;0.1" : p.toFixed(1));
+const ROW_H = 24;
+const rows = Math.ceil(top.length / 2);
+mkdirSync("assets/lang", { recursive: true });
+const wanted = new Set();
+const cells = top.map((l, i) => {
+  const left = i < rows; // la colonne de gauche commence à PAD pour rester alignée avec la barre
+  const cx = left ? PAD + 5 : 5;
+  const file = `assets/lang/${slug(l.name)}.svg`;
+  const img = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="${ROW_H}" viewBox="0 0 200 ${ROW_H}" font-family="${FONT}">
+${STYLE}
+<circle cx="${cx}" cy="13" r="5" fill="${colorOf(l.name)}"/>
+<text x="${cx + 11}" y="17" font-size="12">${esc(l.name)} ${pctText(l.pct)}%</text>
+</svg>
+`;
+  if (!existsSync(file) || readFileSync(file, "utf8").replace(/\r\n/g, "\n") !== img) writeFileSync(file, img);
+  wanted.add(file.split("/").pop());
+  return { l, file };
+});
+for (const f of readdirSync("assets/lang")) if (!wanted.has(f)) rmSync("assets/lang/" + f); // langage disparu : fichier retiré
+
+const cell = ({ l, file }) =>
+  `<a href="${linkOf(l.name)}"><img src="${file}" alt="${esc(l.name)} ${pctText(l.pct)}%" width="200" height="${ROW_H}" align="top"></a>`;
+const lines = [];
+for (let r = 0; r < rows; r++) lines.push(cell(cells[r]) + (cells[r + rows] ? cell(cells[r + rows]) : "") + "<br/>");
+const block = [
+  "<!-- LANGS-START -->",
+  "<!-- Bloc généré automatiquement par stats.mjs : toute modification ici sera écrasée. -->",
+  `<img src="${OUTPUT}" alt="Most Used Languages"><br/>`,
+  ...lines,
+  "<!-- LANGS-END -->",
+].join("\n");
+
+let readme = readFileSync("README.md", "utf8");
+const rcrlf = readme.includes("\r\n");
+readme = readme.replace(/\r\n/g, "\n");
+const re = /<!-- LANGS-START -->[\s\S]*?<!-- LANGS-END -->/;
+if (re.test(readme)) readme = readme.replace(re, () => block);
+else if (readme.includes("![](assets/languages.svg)")) readme = readme.replace("![](assets/languages.svg)", () => block);
+else console.log("::warning title=languages::repères LANGS-START/END absents du README : légende cliquable non insérée");
+writeFileSync("README.md", rcrlf ? readme.replace(/\n/g, "\r\n") : readme);
+
+console.log(`OK : ${repos.length} repos, ${top.length} langages -> ${OUTPUT} + assets/lang/ + README`);

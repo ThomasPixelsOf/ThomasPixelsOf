@@ -59,6 +59,11 @@ jobs:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
           PUBLIC_TOKEN: ${{ github.token }}
 
+      # Découpe les cartes en zones cliquables (étoile du rang, séries en cours et la plus longue).
+      - name: Split cards into clickable zones
+        continue-on-error: true
+        run: node scripts/split-cards.mjs
+
       # tech.mjs ne réécrit que le bloc entre TECH-START et TECH-END, et ne supprime jamais un badge
       # (tech-history.json garde tout). Le reste du README n'est jamais touché.
       - name: Commit if changed
@@ -69,6 +74,8 @@ jobs:
             [ -f "$f" ] && git add "$f"
           done
           git add -A assets/badges 2>/dev/null || true
+          git add -A assets/lang 2>/dev/null || true
+          git add assets/stats-card-text.svg assets/stats-card-rank.svg assets/streak-total.svg assets/streak-current.svg assets/streak-longest.svg 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Aucun changement"
             exit 0

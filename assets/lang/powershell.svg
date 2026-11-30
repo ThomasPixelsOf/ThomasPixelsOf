@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="24" viewBox="0 0 200 24" font-family="Segoe UI, Ubuntu, Sans-Serif">
+<style>
+  text{fill:#434d58}
+  .title{font-size:16px;font-weight:600;fill:#8250df}
+  @media (prefers-color-scheme: dark){text{fill:#c9d1d9} .title{fill:#a371f7}}
+</style>
+<circle cx="5" cy="13" r="5" fill="#012456"/>
+<text x="16" y="17" font-size="12">PowerShell &lt;0.1%</text>
+</svg>

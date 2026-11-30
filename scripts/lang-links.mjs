@@ -1,0 +1,37 @@
+// Page officielle de chaque langage : un clic sur son nom dans la carte "Most Used Languages" ouvre ce lien.
+// Langage absent de cette liste : recherche Wikipedia du langage (jamais de lien cassé).
+export const LANG_LINKS = {
+  TypeScript: "https://www.typescriptlang.org/",
+  TSX: "https://www.typescriptlang.org/docs/handbook/jsx.html",
+  MTS: "https://www.typescriptlang.org/docs/handbook/modules/reference.html",
+  CTS: "https://www.typescriptlang.org/docs/handbook/modules/reference.html",
+  JavaScript: "https://developer.mozilla.org/docs/Web/JavaScript",
+  JSX: "https://react.dev/learn/writing-markup-with-jsx",
+  MJS: "https://developer.mozilla.org/docs/Web/JavaScript/Guide/Modules",
+  CJS: "https://nodejs.org/api/modules.html",
+  Rust: "https://www.rust-lang.org/",
+  HTML: "https://developer.mozilla.org/docs/Web/HTML",
+  CSS: "https://developer.mozilla.org/docs/Web/CSS",
+  SCSS: "https://sass-lang.com/",
+  SVG: "https://developer.mozilla.org/docs/Web/SVG",
+  Markdown: "https://www.markdownguide.org/",
+  JSON: "https://www.json.org/",
+  Shell: "https://www.gnu.org/software/bash/",
+  PowerShell: "https://learn.microsoft.com/powershell/",
+  Batchfile: "https://learn.microsoft.com/windows-server/administration/windows-commands/windows-commands",
+  WGSL: "https://www.w3.org/TR/WGSL/",
+  "Inno Setup": "https://jrsoftware.org/isinfo.php",
+  InnoSetup: "https://jrsoftware.org/isinfo.php",
+  Python: "https://www.python.org/",
+  Java: "https://www.java.com/",
+  Kotlin: "https://kotlinlang.org/",
+  C: "https://en.cppreference.com/w/c",
+  "C++": "https://isocpp.org/",
+  "C#": "https://learn.microsoft.com/dotnet/csharp/",
+  Go: "https://go.dev/",
+  Vue: "https://vuejs.org/",
+  CMake: "https://cmake.org/",
+  Dockerfile: "https://docs.docker.com/reference/dockerfile/",
+};
+export const linkOf = (name) =>
+  LANG_LINKS[name] || `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(name + " programming language")}`;
