@@ -7,8 +7,6 @@
   .big{font-size:28px;font-weight:700}
   .lbl{font-size:14px}
   .sub{font-size:12px}
-  .f{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.1s ease-in-out infinite alternate}
-  @keyframes fl{from{transform:scale(1.06,.8)}to{transform:scale(.9,1.1)}}
   .rb{animation:hue 6s linear infinite}
   @keyframes hue{to{filter:hue-rotate(360deg)}}
   @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.m{fill:#8b949e}.s{fill:#c9d1d9}.div{stroke:#30363d}}

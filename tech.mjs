@@ -23,6 +23,7 @@ const EXCLUDE_FORKS = true;
 const EXCLUDE_ARCHIVED = false; // un repo archivé reste une techno que tu as utilisée
 const EXCLUDE_REPOS = new Set([]); // ex: ["ThomasPixelsOf/old-stuff"]
 const MIN_REPOS = 1; // nombre de repos minimum pour afficher un badge détecté
+const BADGE_HEIGHT = 28; // hauteur d'un badge en pixels (18 = taille d'origine de shields.io)
 // ------------------
 
 const S = "style=plastic";
@@ -289,7 +290,7 @@ const labelOf = (b) => history[b]?.label || b;
 const sections = [...GROUPS, ["Other", others]]
   .map(([title, items]) => [title, items.filter((b) => wantedSet.has(b))])
   .filter(([, items]) => items.length > 0)
-  .map(([title, items]) => `${titleFor(title)}${items.map((b) => `![${labelOf(b)}](${CATALOG[b]})${tag(b)}`).join("\n")}`);
+  .map(([title, items]) => `${titleFor(title)}${items.map((b) => `<img alt="${labelOf(b)}" src="${CATALOG[b]}" height="${BADGE_HEIGHT}">${tag(b)}`).join("\n")}`);
 const wanted = [...wantedSet];
 const note =
   "<!-- Bloc généré automatiquement par tech.mjs : toute modification ici sera écrasée. " +

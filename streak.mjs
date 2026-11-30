@@ -123,37 +123,51 @@ const mix = (hex, t) => {
 
 const W = 640, H = 215, CY = 100, R = 40;
 
-// Un anneau avec ses flammes : la couleur et les flammes dépendent du nombre de jours (même règle pour la série en cours et la plus longue).
+// Flamme UNIFIEE : une seule silhouette de feu qui entoure l'anneau (langues fusionnées, plus hautes en haut).
+// Elle ondule en passant d'une forme à l'autre (animation SMIL, 3 formes).
+const FLAME_N = 160; // points par silhouette
+function flameD(cx, level, ampScale, hole, f) {
+  const tongues = 6 + level; // 7 à 16 langues de feu
+  const amp = (14 + 3.6 * level) * ampScale; // hauteur maximale
+  const pts = [];
+  for (let i = 0; i < FLAME_N; i++) {
+    const th = (2 * Math.PI * i) / FLAME_N; // 0 = à droite, -90 degrés = en haut
+    const up = 0.5 + 0.5 * Math.cos(th + Math.PI / 2); // 1 en haut, 0 en bas
+    const env = 0.12 + 0.88 * Math.pow(up, 1.4); // beaucoup plus haute en haut qu'en bas
+    const u = (tongues * th) / (2 * Math.PI) + f.sh;
+    const k = Math.floor(u), fr = u - k;
+    // langue penchée : montée douce, chute rapide (comme une flamme qui se courbe)
+    const lean = fr < 0.68 ? Math.pow(fr / 0.68, 1.5) : Math.pow((1 - fr) / 0.32, 1.2);
+    const tone = 0.55 + 0.45 * Math.abs(Math.sin(k * 2.7 + 1.3 + f.wp * 0.15)); // hauteur propre à chaque langue, change à chaque forme
+    const r = R + 2 + amp * env * lean * tone;
+    pts.push(`${(cx + r * Math.cos(th)).toFixed(1)},${(CY + r * Math.sin(th)).toFixed(1)}`);
+  }
+  const h = hole;
+  // polygone extérieur + trou circulaire (fill-rule evenodd) pour que l'intérieur de l'anneau reste vide
+  return `M${pts.join("L")}ZM${(cx - h).toFixed(1)},${CY}a${h},${h} 0 1,0 ${2 * h},0a${h},${h} 0 1,0 ${-2 * h},0Z`;
+}
+const FORMS = [{ sh: 0, wp: 0 }, { sh: 0.07, wp: 3.1 }, { sh: -0.06, wp: 6.2 }];
+const flameLayer = (cx, level, ampScale, hole, fill, opacity) => {
+  const ds = FORMS.map((f) => flameD(cx, level, ampScale, hole, f));
+  return `<path fill-rule="evenodd" fill="${fill}" opacity="${opacity}" d="${ds[0]}"><animate attributeName="d" dur="1.3s" repeatCount="indefinite" values="${ds[0]};${ds[1]};${ds[2]};${ds[0]}"/></path>`;
+};
+
+// Un anneau avec sa flamme : la couleur et la taille de la flamme dépendent du nombre de jours (même règle pour la série en cours et la plus longue).
 function ring(cx, n, title, dates, id) {
   const rainbow = n > 9; // au-dessus de 9 jours : arc-en-ciel animé
   const color = n === 0 ? NONE : rainbow ? "#c084fc" : STEPS[Math.min(n, 9) - 1];
   const level = Math.min(n, 10);
+  const amp = 14 + 3.6 * level;
   let flames = "";
+  let defs = `<radialGradient id="halo${id}"><stop offset="0.55" stop-color="${color}" stop-opacity="0.28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
   if (level > 0) {
-    const count = 3 + 2 * level; // plus la série est longue, plus il y a de flammes (5 à 23)
-    const scale = 0.55 + 0.07 * level; // et plus elles sont hautes
-    const inner = mix(color, 0.55);
-    const SPAN = 125; // les flammes couvrent le haut du cercle, de -125 à +125 degrés
-    for (let k = 0; k < count; k++) {
-      const a = count === 1 ? 0 : -SPAN + (2 * SPAN * k) / (count - 1);
-      const noise = 0.75 + 0.25 * Math.abs(Math.sin(k * 2.3 + 1.1)); // hauteurs variées, stables d'un run à l'autre
-      const top = 1 - Math.abs(a) / 170; // plus hautes en haut du cercle, plus basses sur les côtés
-      const h = 34 * scale * noise * (0.5 + 0.5 * top), w = h * 0.5;
-      const path = (hh, ww) =>
-        `M0,0 C${-ww},${-hh * 0.35} ${-ww * 0.6},${-hh * 0.72} 0,${-hh} C${ww * 0.6},${-hh * 0.72} ${ww},${-hh * 0.35} 0,0Z`;
-      const delay = ((k * 0.37) % 1.1).toFixed(2);
-      const hue = Math.round((360 * k) / count);
-      const fc = rainbow ? `hsl(${hue} 95% 55%)` : color;
-      const fi = rainbow ? `hsl(${hue} 100% 78%)` : inner;
-      flames +=
-        `<g transform="translate(${cx} ${CY}) rotate(${a})"><g transform="translate(0 ${-(R + 1)})">` +
-        `<path class="f" style="animation-delay:-${delay}s" d="${path(h, w)}" fill="${fc}"/>` +
-        `<path class="f" style="animation-delay:-${delay}s" d="${path(h * 0.55, w * 0.55)}" fill="${fi}"/>` +
-        `</g></g>`;
-    }
+    defs += `<radialGradient id="fg${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${CY}" r="${(R + 2 + amp).toFixed(1)}"><stop offset="${(R / (R + 2 + amp)).toFixed(2)}" stop-color="${color}"/><stop offset="0.55" stop-color="${color}"/><stop offset="1" stop-color="${mix(color, 0.6)}" stop-opacity="0.35"/></radialGradient>`;
+    flames =
+      flameLayer(cx, level, 1, R - 1, rainbow ? "url(#rb)" : `url(#fg${id})`, 0.95) +
+      flameLayer(cx, level, 0.55, R - 1, rainbow ? "#ffffff" : mix(color, 0.7), rainbow ? 0.4 : 0.9);
   }
   return (
-    `<defs><radialGradient id="halo${id}"><stop offset="0.55" stop-color="${color}" stop-opacity="0.28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>` +
+    `<defs>${defs}</defs>` +
     (level > 0 ? `<circle cx="${cx}" cy="${CY}" r="${R + 24}" fill="url(#halo${id})"/>` : "") +
     `<g class="${rainbow ? "rb" : ""}"><g filter="url(#soft)">${flames}</g>` +
     `<circle cx="${cx}" cy="${CY}" r="${R}" fill="none" stroke="${rainbow ? "url(#rb)" : color}" stroke-width="5"/></g>` +
@@ -172,8 +186,6 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   .big{font-size:28px;font-weight:700}
   .lbl{font-size:14px}
   .sub{font-size:12px}
-  .f{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.1s ease-in-out infinite alternate}
-  @keyframes fl{from{transform:scale(1.06,.8)}to{transform:scale(.9,1.1)}}
   .rb{animation:hue 6s linear infinite}
   @keyframes hue{to{filter:hue-rotate(360deg)}}
   @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.m{fill:#8b949e}.s{fill:#c9d1d9}.div{stroke:#30363d}}
