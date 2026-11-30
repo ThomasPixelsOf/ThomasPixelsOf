@@ -47,6 +47,42 @@ async function gql(query, variables) {
   });
 }
 
+// Le token (limité à ton compte) ne voit pas les repos des organisations ni ceux des autres propriétaires.
+// L'API de RECHERCHE de GitHub, elle, voit tout le public : on lui demande les commits, issues et PRs publics
+// hors de tes repos perso, et on les ajoute aux totaux. Limite : 30 requêtes/minute, d'où la pause.
+const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
+let searchFailed = false;
+async function search(kind, q, perPage = 1) {
+  await new Promise((r) => setTimeout(r, 2500));
+  try {
+    return await retry(async () => {
+      const res = await fetch(`https://api.github.com/search/${kind}?q=${q}&per_page=${perPage}`, {
+        headers: { Authorization: `Bearer ${TOKEN}`, "User-Agent": "profile-stats-card", Accept: "application/vnd.github+json" },
+      });
+      if (res.status === 403 || res.status === 429) {
+        // quota de recherche épuisé : on attend sa remise à zéro (60 s au plus), puis on réessaie
+        const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000 - Date.now();
+        const wait = Math.min(Math.max(Number(res.headers.get("retry-after")) * 1000 || reset || 0, 5000), 65000);
+        await new Promise((r) => setTimeout(r, wait));
+        throw new Error(`${res.status} quota de recherche, attente ${Math.round(wait / 1000)} s`);
+      }
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur search/${kind}`);
+      return res.json();
+    }, 4);
+  } catch (e) {
+    searchFailed = true;
+    console.log("::warning title=stats-card::recherche publique indisponible (orgs et repos externes non comptés) : " + [...String(e.message)].filter((c) => c >= " ").join("").slice(0, 200));
+    return null;
+  }
+}
+const OTHER = `author:${LOGIN}+-user:${LOGIN}`;
+// commits publics hors repos perso, entre deux dates (sans borne = depuis toujours)
+async function extraCommits(from, to) {
+  const range = from || to ? `+author-date:${from ? iso(from) : "*"}..${to ? iso(to) : "*"}` : "";
+  const r = await search("commits", `${OTHER}${range}`);
+  return r?.total_count ?? 0;
+}
+
 async function load() {
   if (!TOKEN) throw new Error("GH_STATS_TOKEN manquant");
   const now = new Date();
@@ -73,19 +109,33 @@ async function load() {
     allCommits += d.user.contributionsCollection.totalCommitContributions;
     allRestricted += d.user.contributionsCollection.restrictedContributionsCount ?? 0;
   }
+  // ajouts publics hors de tes repos perso (organisations, repos d'autres propriétaires)
+  const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+  const exMonth = await extraCommits(monthStart, now.getTime());
+  const exYear = await extraCommits(lastYear.getTime(), now.getTime());
+  const exAll = await extraCommits(null, null);
+  const sIssues = await search("issues", `author:${LOGIN}+type:issue`, 100);
+  const sPrs = await search("issues", `author:${LOGIN}+type:pr`, 100);
+  const sCommits = await search("commits", OTHER, 100);
+  const repoNames = new Set([
+    ...(sCommits?.items || []).map((i) => i.repository?.full_name),
+    ...[...(sIssues?.items || []), ...(sPrs?.items || [])].map((i) => (i.repository_url || "").replace("https://api.github.com/repos/", "")),
+  ].filter((n) => n && !n.toLowerCase().startsWith(LOGIN.toLowerCase() + "/")));
+  const mx = (a, b) => (a == null ? b : Math.max(a, b ?? 0));
   return {
-    commitsMonthVisible: u.month?.totalCommitContributions ?? null,
-    commitsMonth: u.month == null ? null : u.month.totalCommitContributions + (u.month.restrictedContributionsCount ?? 0),
+    commitsMonthVisible: (u.month?.totalCommitContributions ?? 0) + exMonth,
+    commitsMonth: u.month == null ? null : u.month.totalCommitContributions + (u.month.restrictedContributionsCount ?? 0) + exMonth,
     hiddenMonth: u.month?.restrictedContributionsCount ?? null,
     hiddenYear: u.contributionsCollection.restrictedContributionsCount ?? null,
     hiddenAll: allRestricted,
-    commitsYearVisible: u.contributionsCollection.totalCommitContributions,
-    commitsYear: u.contributionsCollection.totalCommitContributions + (u.contributionsCollection.restrictedContributionsCount ?? 0),
-    commitsAllVisible: allCommits,
-    commitsAll: allCommits + allRestricted,
-    prs: u.pullRequests?.totalCount ?? null,
-    issues: u.issues?.totalCount ?? null,
-    contributed: u.repositoriesContributedTo?.totalCount ?? null,
+    extra: `${exMonth}/${exYear}/${exAll}`,
+    commitsYearVisible: u.contributionsCollection.totalCommitContributions + exYear,
+    commitsYear: u.contributionsCollection.totalCommitContributions + (u.contributionsCollection.restrictedContributionsCount ?? 0) + exYear,
+    commitsAllVisible: allCommits + exAll,
+    commitsAll: allCommits + allRestricted + exAll,
+    prs: mx(u.pullRequests?.totalCount, sPrs?.total_count),
+    issues: mx(u.issues?.totalCount, sIssues?.total_count),
+    contributed: mx(u.repositoriesContributedTo?.totalCount, repoNames.size),
     reviews: u.contributionsCollection.totalPullRequestReviewContributions,
     stars: (u.repositories?.nodes || []).reduce((a, r) => a + (r?.stargazerCount ?? 0), 0),
     followers: u.followers?.totalCount ?? null,
@@ -123,7 +173,8 @@ async function personalRank() {
       { l: LOGIN, from: new Date(from).toISOString(), to: new Date(to).toISOString() }
     );
     const c = r.user.contributionsCollection;
-    wins.push({ commits: c.totalCommitContributions + (c.restrictedContributionsCount ?? 0), prs: c.totalPullRequestContributions, issues: c.totalIssueContributions, repos: c.commitContributionsByRepository.length });
+    const ex = await extraCommits(from, to); // commits publics des organisations, comptés comme sur la carte
+    wins.push({ commits: c.totalCommitContributions + (c.restrictedContributionsCount ?? 0) + ex, prs: c.totalPullRequestContributions, issues: c.totalIssueContributions, repos: c.commitContributionsByRepository.length });
   }
   const isActive = (w) => w.commits + w.prs + w.issues > 0;
   const cur = wins[0];
@@ -170,7 +221,7 @@ const computedRank = personal ? personal.rank : standardRank;
 const rankNote = personal
   ? `personal rank ${personal.rank}: score ${personal.score.toFixed(2)}, ${personal.active} active 30-day windows of ${personal.windows}${personal.provisional ? ", provisional (not enough history)" : ""}`
   : "standard formula";
-const dataNote = `diagnostic: commits visible month/year/all = ${d.commitsMonthVisible ?? d.commitsMonth}/${d.commitsYearVisible ?? d.commitsYear}/${d.commitsAllVisible ?? d.commitsAll}; hidden private contributions month/year/all = ${d.hiddenMonth ?? "n/a"}/${d.hiddenYear ?? "n/a"}/${d.hiddenAll ?? "n/a"} (commit totals marked ~ include them: the token cannot itemize private contributions)`;
+const dataNote = `diagnostic: commits visible month/year/all = ${d.commitsMonthVisible ?? d.commitsMonth}/${d.commitsYearVisible ?? d.commitsYear}/${d.commitsAllVisible ?? d.commitsAll}; hidden private contributions month/year/all = ${d.hiddenMonth ?? "n/a"}/${d.hiddenYear ?? "n/a"}/${d.hiddenAll ?? "n/a"} (commit totals marked ~ include them: the token cannot itemize private contributions); public commits outside own repos (orgs, others) month/year/all = ${d.extra ?? "n/a"}${searchFailed ? " [SEARCH FAILED, totals are incomplete]" : ""}`;
 console.log("Rang : " + rankNote);
 console.log(dataNote);
 const rank = DEMO !== undefined && LEVELS.includes(DEMO) ? DEMO : computedRank; // STATS_DEMO=S : aperçu d'un rang
