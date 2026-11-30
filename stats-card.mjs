@@ -36,7 +36,7 @@ async function load() {
   const main = await gql(
     `query($l:String!,$from:DateTime!){user(login:$l){createdAt followers{totalCount} pullRequests{totalCount} issues{totalCount}
       repositoriesContributedTo(first:1,contributionTypes:[COMMIT,ISSUE,PULL_REQUEST,REPOSITORY]){totalCount}
-      repositories(ownerAffiliations:OWNER,first:100){nodes{stargazers{totalCount}}}
+      repositories(ownerAffiliations:OWNER,privacy:PUBLIC,first:100){nodes{stargazerCount}}
       contributionsCollection(from:$from){totalCommitContributions totalPullRequestReviewContributions}}}`,
     { l: LOGIN, from: lastYear.toISOString() }
   );
@@ -60,7 +60,7 @@ async function load() {
     issues: u.issues.totalCount,
     contributed: u.repositoriesContributedTo.totalCount,
     reviews: u.contributionsCollection.totalPullRequestReviewContributions,
-    stars: u.repositories.nodes.reduce((a, r) => a + r.stargazers.totalCount, 0),
+    stars: u.repositories.nodes.reduce((a, r) => a + r.stargazerCount, 0),
     followers: u.followers.totalCount,
   };
 }
