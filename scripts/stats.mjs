@@ -135,8 +135,10 @@ const bar = top
 
 const legend = top
   .map((l, i) => {
-    const cx = PAD + (i % 2) * (BAR_W / 2);
-    const cy = 82 + Math.floor(i / 2) * ROW_H;
+    // ordre d'utilisation de haut en bas : colonne de gauche d'abord, puis colonne de droite
+    const rows = Math.ceil(top.length / 2);
+    const cx = PAD + Math.floor(i / rows) * (BAR_W / 2);
+    const cy = 82 + (i % rows) * ROW_H;
     return `<circle cx="${cx + 5}" cy="${cy - 4}" r="5" fill="${colorOf(l.name)}"/>` +
       `<text x="${cx + 16}" y="${cy}" font-size="12">${esc(l.name)} ${l.pct < 0.1 ? "&lt;0.1" : l.pct.toFixed(1)}%</text>`;
   })
