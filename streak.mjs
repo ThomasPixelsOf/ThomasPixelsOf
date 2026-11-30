@@ -105,8 +105,9 @@ const mix = (hex, t) => {
 };
 
 const n = data.cur.len;
-const color = n === 0 ? NONE : STEPS[Math.min(n, 9) - 1];
-const level = Math.min(n, 9);
+const rainbow = n > 9; // au-dessus de 9 jours : arc-en-ciel animé
+const color = n === 0 ? NONE : rainbow ? "#c084fc" : STEPS[Math.min(n, 9) - 1];
+const level = Math.min(n, 10);
 
 const W = 495, H = 195, CX = W / 2, CY = 92, R = 40;
 let flames = "";
@@ -123,10 +124,13 @@ if (level > 0) {
     const path = (hh, ww) =>
       `M0,0 C${-ww},${-hh * 0.35} ${-ww * 0.6},${-hh * 0.72} 0,${-hh} C${ww * 0.6},${-hh * 0.72} ${ww},${-hh * 0.35} 0,0Z`;
     const delay = ((k * 0.37) % 1.1).toFixed(2);
+    const hue = Math.round((360 * k) / count);
+    const fc = rainbow ? `hsl(${hue} 95% 55%)` : color;
+    const fi = rainbow ? `hsl(${hue} 100% 78%)` : inner;
     flames +=
       `<g transform="translate(${CX} ${CY}) rotate(${a})"><g transform="translate(0 ${-(R + 1)})">` +
-      `<path class="f" style="animation-delay:-${delay}s" d="${path(h, w)}" fill="${color}"/>` +
-      `<path class="f" style="animation-delay:-${delay}s" d="${path(h * 0.55, w * 0.55)}" fill="${inner}"/>` +
+      `<path class="f" style="animation-delay:-${delay}s" d="${path(h, w)}" fill="${fc}"/>` +
+      `<path class="f" style="animation-delay:-${delay}s" d="${path(h * 0.55, w * 0.55)}" fill="${fi}"/>` +
       `</g></g>`;
   }
 }
@@ -141,9 +145,12 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   .sub{font-size:12px}
   .f{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.1s ease-in-out infinite alternate}
   @keyframes fl{from{transform:scale(1.06,.8)}to{transform:scale(.9,1.1)}}
+  .rb{animation:hue 6s linear infinite}
+  @keyframes hue{to{filter:hue-rotate(360deg)}}
   @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.m{fill:#8b949e}.div{stroke:#30363d}}
 </style>
 <defs>
+  <linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3b30"/><stop offset="0.2" stop-color="#ff9f1a"/><stop offset="0.4" stop-color="#f5d90a"/><stop offset="0.6" stop-color="#3fb950"/><stop offset="0.8" stop-color="#2f9bff"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
   <radialGradient id="halo"><stop offset="0.55" stop-color="${color}" stop-opacity="0.28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
   <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.8"/></filter>
 </defs>
@@ -155,10 +162,10 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
 <text class="sub m" x="82" y="147" text-anchor="middle">${fmt(data.since, true)} - Present</text>
 
 ${level > 0 ? `<circle cx="${CX}" cy="${CY}" r="${R + 24}" fill="url(#halo)"/>` : ""}
-<g filter="url(#soft)">${flames}</g>
-<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${color}" stroke-width="5"/>
+<g class="${rainbow ? "rb" : ""}"><g filter="url(#soft)">${flames}</g>
+<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${rainbow ? "url(#rb)" : color}" stroke-width="5"/></g>
 <text class="big" x="${CX}" y="${CY + 10}" text-anchor="middle" style="font-size:32px">${n}</text>
-<text class="lbl" x="${CX}" y="164" text-anchor="middle" style="font-weight:600;fill:${color}">Current Streak</text>
+<text class="lbl" x="${CX}" y="164" text-anchor="middle" style="font-weight:600;fill:${rainbow ? "url(#rb)" : color}">Current Streak</text>
 <text class="sub m" x="${CX}" y="183" text-anchor="middle">${n ? range(data.cur.start, data.cur.end) : "-"}</text>
 
 <text class="big" x="412" y="97" text-anchor="middle">${data.best.len}</text>

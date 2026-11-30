@@ -88,15 +88,15 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Ubuntu, Sans-Serif">
 <style>
   text{fill:#434d58}
-  .title{font-size:18px;font-weight:600;fill:#2f80ed}
+  .title{font-size:18px;font-weight:600;fill:#8250df}
   .lbl{font-size:14px;font-weight:600}
   .val{font-size:14px;font-weight:700}
   .track{stroke:#d0d7de}
-  .ring{stroke:#2f80ed}
+  .ring{stroke:#8250df}
   .rank{font-size:30px;font-weight:700}
-  @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.title{fill:#58a6ff}.track{stroke:#30363d}.ring{stroke:#58a6ff}}
+  @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.title{fill:#a371f7}.track{stroke:#30363d}.ring{stroke:#a371f7}}
 </style>
-<text class="title" x="25" y="35">${esc(LOGIN)}'s GitHub Stats</text>
+<text class="title" x="25" y="35">${esc(LOGIN)} Github Stats :</text>
 ${rows.map(([l, v], i) => `<text class="lbl" x="25" y="${72 + i * 25}">${esc(l)}</text><text class="val" x="245" y="${72 + i * 25}">${v}</text>`).join("\n")}
 <circle class="track" cx="395" cy="105" r="38" fill="none" stroke-width="6"/>
 <circle class="ring" cx="395" cy="105" r="38" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${RC.toFixed(1)}" transform="rotate(-90 395 105)"/>

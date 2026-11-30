@@ -62,7 +62,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md tech-history.json metrics.plugin.languages.svg stats-card.svg streak.svg
+          for f in README.md tech-history.json metrics.plugin.languages.svg stats-card.svg streak.svg; do
+            [ -f "$f" ] && git add "$f"
+          done
           if git diff --cached --quiet; then
             echo "Aucun changement"
             exit 0

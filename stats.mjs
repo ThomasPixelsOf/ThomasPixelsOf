@@ -105,11 +105,11 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
 <style>
   .bg{fill:none;stroke:none}
   text{fill:#434d58}
-  .title{font-size:16px;font-weight:600;fill:#2f80ed}
-  @media (prefers-color-scheme: dark){text{fill:#c9d1d9} .title{fill:#58a6ff}}
+  .title{font-size:16px;font-weight:600;fill:#8250df}
+  @media (prefers-color-scheme: dark){text{fill:#c9d1d9} .title{fill:#a371f7}}
 </style>
 <rect class="bg" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="6"/>
-<text class="title" x="${PAD}" y="32">Most Used Languages</text>
+<text class="title" x="${PAD}" y="32">Most Used Languages :</text>
 <clipPath id="c"><rect x="${PAD}" y="48" width="${BAR_W}" height="8" rx="4"/></clipPath>
 <g clip-path="url(#c)">${bar}</g>
 ${legend}
