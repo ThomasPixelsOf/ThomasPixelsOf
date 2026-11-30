@@ -74,12 +74,15 @@ async function load() {
     allRestricted += d.user.contributionsCollection.restrictedContributionsCount ?? 0;
   }
   return {
-    commitsMonth: u.month?.totalCommitContributions ?? null,
+    commitsMonthVisible: u.month?.totalCommitContributions ?? null,
+    commitsMonth: u.month == null ? null : u.month.totalCommitContributions + (u.month.restrictedContributionsCount ?? 0),
     hiddenMonth: u.month?.restrictedContributionsCount ?? null,
     hiddenYear: u.contributionsCollection.restrictedContributionsCount ?? null,
     hiddenAll: allRestricted,
-    commitsYear: u.contributionsCollection.totalCommitContributions,
-    commitsAll: allCommits,
+    commitsYearVisible: u.contributionsCollection.totalCommitContributions,
+    commitsYear: u.contributionsCollection.totalCommitContributions + (u.contributionsCollection.restrictedContributionsCount ?? 0),
+    commitsAllVisible: allCommits,
+    commitsAll: allCommits + allRestricted,
     prs: u.pullRequests?.totalCount ?? null,
     issues: u.issues?.totalCount ?? null,
     contributed: u.repositoriesContributedTo?.totalCount ?? null,
@@ -115,12 +118,12 @@ async function personalRank() {
     if (k > 0 && to - from < 20 * DAY) break; // la plus ancienne fenêtre, trop courte, est ignorée
     const r = await gql(
       `query($l:String!,$from:DateTime!,$to:DateTime!){user(login:$l){contributionsCollection(from:$from,to:$to){
-        totalCommitContributions totalPullRequestContributions totalIssueContributions
+        totalCommitContributions restrictedContributionsCount totalPullRequestContributions totalIssueContributions
         commitContributionsByRepository(maxRepositories:100){repository{nameWithOwner}}}}}`,
       { l: LOGIN, from: new Date(from).toISOString(), to: new Date(to).toISOString() }
     );
     const c = r.user.contributionsCollection;
-    wins.push({ commits: c.totalCommitContributions, prs: c.totalPullRequestContributions, issues: c.totalIssueContributions, repos: c.commitContributionsByRepository.length });
+    wins.push({ commits: c.totalCommitContributions + (c.restrictedContributionsCount ?? 0), prs: c.totalPullRequestContributions, issues: c.totalIssueContributions, repos: c.commitContributionsByRepository.length });
   }
   const isActive = (w) => w.commits + w.prs + w.issues > 0;
   const cur = wins[0];
@@ -167,16 +170,17 @@ const computedRank = personal ? personal.rank : standardRank;
 const rankNote = personal
   ? `personal rank ${personal.rank}: score ${personal.score.toFixed(2)}, ${personal.active} active 30-day windows of ${personal.windows}${personal.provisional ? ", provisional (not enough history)" : ""}`
   : "standard formula";
-const dataNote = `diagnostic: commits visible month/year/all = ${d.commitsMonth}/${d.commitsYear}/${d.commitsAll}; hidden private contributions month/year/all = ${d.hiddenMonth ?? "n/a"}/${d.hiddenYear ?? "n/a"}/${d.hiddenAll ?? "n/a"}`;
+const dataNote = `diagnostic: commits visible month/year/all = ${d.commitsMonthVisible ?? d.commitsMonth}/${d.commitsYearVisible ?? d.commitsYear}/${d.commitsAllVisible ?? d.commitsAll}; hidden private contributions month/year/all = ${d.hiddenMonth ?? "n/a"}/${d.hiddenYear ?? "n/a"}/${d.hiddenAll ?? "n/a"} (commit totals marked ~ include them: the token cannot itemize private contributions)`;
 console.log("Rang : " + rankNote);
 console.log(dataNote);
 const rank = DEMO !== undefined && LEVELS.includes(DEMO) ? DEMO : computedRank; // STATS_DEMO=S : aperçu d'un rang
 
 const W = 495, H = 195;
+const approx = (v, hidden) => (v != null && hidden > 0 ? "~" + v : v);
 const rows = [
-  ["Total Commits (this month):", d.commitsMonth],
-  ["Total Commits (last year):", d.commitsYear],
-  ["Total Commits (all time):", d.commitsAll],
+  ["Total Commits (this month):", approx(d.commitsMonth, d.hiddenMonth)],
+  ["Total Commits (last year):", approx(d.commitsYear, d.hiddenYear)],
+  ["Total Commits (all time):", approx(d.commitsAll, d.hiddenAll)],
   ["Total PRs:", d.prs],
   ["Total Issues:", d.issues],
   ["Contributed to (last year):", d.contributed],
