@@ -10,7 +10,7 @@ const LOGIN = process.env.GH_OWNER || "ThomasPixelsOf";
 const OUTPUT = process.env.STREAK_OUT || "assets/streak.svg";
 const DEMO = process.env.STREAK_DEMO; // simulated streak, to test the rendering
 
-// Ring color according to the number of streak days: green (1), yellow (2-3), orange (4-6), red (7), dark red (8),
+// Ring color according to the number of streak days: green (1), yellow (2-3), orange (4), dark orange (5), orange-red (6), red (7), dark red (8),
 // blue (9), purple (10), white-grey (11) and the animated rainbow from day 12. Flames are at their maximum from day 9 on.
 const STEPS = [
   "#3fb950", // 1 green
@@ -18,7 +18,7 @@ const STEPS = [
   "#d4a800", // 3 dark yellow
   "#ff9f1a", // 4 orange
   "#f06a00", // 5 dark orange
-  "#f06a00", // 6 dark orange
+  "#f9500f", // 6 orange-red
   "#ff3b30", // 7 red
   "#c1121f", // 8 dark red
   "#2f81f7", // 9 blue
