@@ -64,13 +64,14 @@ const top = Object.entries(totals)
   .slice(0, TOP)
   .map(([name, bytes]) => ({ name, pct: (bytes / sum) * 100 }));
 
-// Une couleur FIXE par langage (la même que le badge du Tech Stack quand il est lisible sur fond clair et sombre),
+// Une couleur FIXE par langage : celles que GitHub affiche sur tes repos (palette officielle "linguist"),
 // au lieu d'une couleur par rang qui changeait de langage à chaque fois.
 const LANG_COLORS = {
-  TypeScript: "#007ACC", JavaScript: "#F7DF1E", HTML: "#E34F26", CSS: "#1572B6",
-  Python: "#3670A0", Java: "#ED8B00", Kotlin: "#7F52FF", Rust: "#DEA584",
-  C: "#00599C", "C++": "#F34B7D", "C#": "#239120", PowerShell: "#5391FE",
-  Shell: "#89E051", CMake: "#DA3434", WGSL: "#1A5E9A", Markdown: "#6E7781", SVG: "#FF9900",
+  TypeScript: "#3178c6", JavaScript: "#f1e05a", HTML: "#e34c26", CSS: "#563d7c", SCSS: "#c6538c",
+  Python: "#3572A5", Java: "#b07219", Kotlin: "#A97BFF", Rust: "#dea584",
+  C: "#555555", "C++": "#f34b7d", "C#": "#178600", PowerShell: "#012456",
+  Shell: "#89e051", Batchfile: "#C1F12E", CMake: "#DA3434", Dockerfile: "#384d54",
+  WGSL: "#1a5e9a", Markdown: "#083fa1", SVG: "#ff9900", Go: "#00ADD8", Vue: "#41b883",
 };
 // Langage inconnu : couleur stable calculée depuis son nom (jamais dépendante du rang).
 const colorOf = (name) =>
