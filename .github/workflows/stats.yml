@@ -1,50 +1,61 @@
-# name: Language stats
+name: Profile stats
 
-#on:
-  #schedule:
-  #  - cron: "*/5 * * * *" # carte des langages : toutes les 5 minutes
-  #  - cron: "2,32 * * * *" # badges Tech Stack : toutes les 30 minutes (décalé de 2 min)
- # workflow_dispatch: {} # lancement manuel : exécute les deux
+on:
+  schedule:
+    - cron: "17 4 * * *" # une fois par jour (les repos ne changent pas plus vite)
+  workflow_dispatch: {} # lancement manuel
+  push:
+    branches: [main]
+    paths: # relance quand les scripts changent
+      - tech.mjs
+      - stats.mjs
+      - .github/workflows/stats.yml
 
-#permissions:
- # contents: write
+permissions:
+  contents: write
 
-# Un seul run à la fois pour éviter les conflits de push
-#concurrency:
-#  group: profile-stats
-#  cancel-in-progress: false
+# Un seul run à la fois, sans annuler un run en cours de commit
+concurrency:
+  group: profile-stats
+  cancel-in-progress: false
 
-#jobs:
-#  update:
- #   runs-on: ubuntu-latest
-  #  steps:
-   #   - uses: actions/checkout@v4
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
 
-    #  - uses: actions/setup-node@v4
-     #   with:
-      #    node-version: 20
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-   #   - name: Generate language card
-       # if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/5 * * * *'
-        #run: node stats.mjs
-        #env:
-         # GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+      # Le token (secret GH_STATS_TOKEN) permet de lire aussi tes repos privés.
+      - name: Update tech stack badges
+        run: node tech.mjs
+        env:
+          GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
 
-  #    - name: Update tech stack badges
-       # if: github.event_name == 'workflow_dispatch' || github.event.schedule == '2,32 * * * *'
-        #run: node tech.mjs
-        #env:
-         # GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+      - name: Generate language card
+        run: node stats.mjs
+        env:
+          GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
 
-   #   - name: Commit if changed
-        #run: |
-        #  git config user.name "github-actions[bot]"
-       #   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      #    git add metrics.plugin.languages.svg README.md
-     #     if git diff --cached --quiet; then
-    #        echo "Aucun changement"
-     #     else
-   #         git commit -m "chore: update profile stats"
-  #          git pull --rebase
- #           git push
-#        fi
+      # tech.mjs ne réécrit que le bloc entre TECH-START et TECH-END, et ne supprime jamais un badge
+      # (tech-history.json garde tout). Le reste du README n'est jamais touché.
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md tech-history.json metrics.plugin.languages.svg
+          if git diff --cached --quiet; then
+            echo "Aucun changement"
+            exit 0
+          fi
+          git commit -m "chore: update tech stack and language card"
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            echo "Push refusé (tentative $i), nouvel essai"
+            sleep 5
+          done
+          exit 1

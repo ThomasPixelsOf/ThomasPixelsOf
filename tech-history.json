@@ -1,0 +1,141 @@
+{
+  ".Net": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Azure": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ],
+    "label": "Azure M365"
+  },
+  "Bevy": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Bun": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "CMake": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Cloudflare": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Confluence": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Electron.js": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "FFmpeg": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Firebase": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Git": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "JWT": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Jira": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "NPM": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Nginx": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "NodeJS": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "OpenGL": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Playwright": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Raspberry Pi": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "SQLite": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Selenium": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "Vite": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  },
+  "WebGL": {
+    "firstSeen": "2026-10-21",
+    "repos": [
+      "legacy"
+    ]
+  }
+}

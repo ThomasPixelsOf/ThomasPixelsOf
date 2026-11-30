@@ -64,7 +64,18 @@ const top = Object.entries(totals)
   .slice(0, TOP)
   .map(([name, bytes]) => ({ name, pct: (bytes / sum) * 100 }));
 
-const COLORS = ["#3178c6", "#f1e05a", "#e34c26", "#563d7c", "#3572A5", "#89e051", "#dea584", "#b07219", "#c6538c"];
+// Une couleur FIXE par langage (la même que le badge du Tech Stack quand il est lisible sur fond clair et sombre),
+// au lieu d'une couleur par rang qui changeait de langage à chaque fois.
+const LANG_COLORS = {
+  TypeScript: "#007ACC", JavaScript: "#F7DF1E", HTML: "#E34F26", CSS: "#1572B6",
+  Python: "#3670A0", Java: "#ED8B00", Kotlin: "#7F52FF", Rust: "#DEA584",
+  C: "#00599C", "C++": "#F34B7D", "C#": "#239120", PowerShell: "#5391FE",
+  Shell: "#89E051", CMake: "#DA3434", WGSL: "#1A5E9A", Markdown: "#6E7781", SVG: "#FF9900",
+};
+// Langage inconnu : couleur stable calculée depuis son nom (jamais dépendante du rang).
+const colorOf = (name) =>
+  LANG_COLORS[name] ||
+  `hsl(${[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)} 55% 55%)`;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const W = 400, PAD = 20, BAR_W = W - PAD * 2;
@@ -74,7 +85,7 @@ let x = PAD;
 const bar = top
   .map((l, i) => {
     const w = (l.pct / top.reduce((a, b) => a + b.pct, 0)) * BAR_W;
-    const seg = `<rect x="${x.toFixed(2)}" y="48" width="${w.toFixed(2)}" height="8" fill="${COLORS[i % COLORS.length]}"/>`;
+    const seg = `<rect x="${x.toFixed(2)}" y="48" width="${w.toFixed(2)}" height="8" fill="${colorOf(l.name)}"/>`;
     x += w;
     return seg;
   })
@@ -84,7 +95,7 @@ const legend = top
   .map((l, i) => {
     const cx = PAD + (i % 2) * (BAR_W / 2);
     const cy = 82 + Math.floor(i / 2) * ROW_H;
-    return `<circle cx="${cx + 5}" cy="${cy - 4}" r="5" fill="${COLORS[i % COLORS.length]}"/>` +
+    return `<circle cx="${cx + 5}" cy="${cy - 4}" r="5" fill="${colorOf(l.name)}"/>` +
       `<text x="${cx + 16}" y="${cy}" font-size="12">${esc(l.name)} ${l.pct.toFixed(1)}%</text>`;
   })
   .join("");

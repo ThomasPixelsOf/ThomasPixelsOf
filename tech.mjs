@@ -1,34 +1,28 @@
 // Met à jour automatiquement la section "Tech Stack" du README.
-// Détecte les technos dans tous tes repos (publics + privés), ajoute une liste manuelle.
-// Node 20+, aucune dépendance. Variable d'environnement : GH_STATS_TOKEN.
-// Le token doit avoir : Metadata (read) + Contents (read).
+// 100 % automatique : aucune liste à écrire à la main.
+//  - Détection dans tous tes repos (publics + privés) : fichiers, dépendances
+//    (à n'importe quelle profondeur) et topics GitHub (ex: topic "raspberry-pi" -> badge Raspberry Pi).
+//  - Cumulatif : tout ce qui a été détecté est gardé dans tech-history.json, un badge ne disparait jamais
+//    parce qu'un repo est supprimé/archivé. Pour retirer un badge : supprime-le de tech-history.json.
+//  - Seul le bloc entre TECH-START et TECH-END du README est réécrit.
+// Node 20+, aucune dépendance. Variable d'environnement : GH_STATS_TOKEN (Metadata + Contents en lecture).
+// Sans token, seuls les repos publics sont lus (utile pour tester en local).
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const TOKEN = process.env.GH_STATS_TOKEN;
-if (!TOKEN) throw new Error("GH_STATS_TOKEN manquant");
+const OWNER = process.env.GH_OWNER || "ThomasPixelsOf";
+if (!TOKEN) console.log("GH_STATS_TOKEN absent : repos publics uniquement.");
 
 // ---- Réglages ----
 const README = "README.md";
+const HISTORY = "tech-history.json";
 const START = "<!-- TECH-START -->";
 const END = "<!-- TECH-END -->";
 const EXCLUDE_FORKS = true;
-const EXCLUDE_ARCHIVED = true;
+const EXCLUDE_ARCHIVED = false; // un repo archivé reste une techno que tu as utilisée
 const EXCLUDE_REPOS = new Set([]); // ex: ["ThomasPixelsOf/old-stuff"]
 const MIN_REPOS = 1; // nombre de repos minimum pour afficher un badge détecté
-
-// Badges toujours affichés, en plus de ceux détectés automatiquement.
-// Noms = clés du CATALOG. Retire une ligne pour la laisser en détection automatique seule.
-const MANUAL = [
-  // Outils non détectables dans le code
-  "Git", "Selenium", "OpenGL", "WebGL", "FFmpeg", "XFCE", "TOR", "nVIDIA",
-  "Raspberry Pi", "Power Bi", "Prometheus", "Plex", "Jira", "Notion",
-  "Pi-Hole", "Home Assistant", "Confluence", "Bitwarden",
-  // Compétences gardées même si elles ne sont pas (ou plus) dans un de tes repos
-  "Java", "PowerShell", "Python", "Kotlin", "C", "C#", "C++", "CMake",
-  "Azure", "Cloudflare", "Firebase", ".Net", "JWT", "Nginx", "SQLite",
-  "Playwright", "Unreal Engine", "Tampermonkey",
-];
 // ------------------
 
 const S = "style=plastic";
@@ -63,7 +57,14 @@ const CATALOG = {
   "SQLite": `https://img.shields.io/badge/sqlite-%2307405e.svg?${S}&logo=sqlite&logoColor=white`,
   "Git": `https://img.shields.io/badge/git-%23F05033.svg?${S}&logo=git&logoColor=white`,
   "Playwright": `https://img.shields.io/badge/-playwright-%232EAD33?${S}&logo=playwright&logoColor=white`,
-  "Selenium": `https://img.shields.io/badge/-selenium-%43B02A?${S}&logo=selenium&logoColor=white`,
+  "Selenium": `https://img.shields.io/badge/-selenium-43B02A?${S}&logo=selenium&logoColor=white`,
+  "Docker": `https://img.shields.io/badge/docker-%232496ED.svg?${S}&logo=docker&logoColor=white`,
+  "GitHub Actions": `https://img.shields.io/badge/GitHub_Actions-%232671E5.svg?${S}&logo=githubactions&logoColor=white`,
+  "Flask": `https://img.shields.io/badge/flask-%23000.svg?${S}&logo=flask&logoColor=white`,
+  "Gradle": `https://img.shields.io/badge/Gradle-02303A.svg?${S}&logo=Gradle&logoColor=white`,
+  "Android": `https://img.shields.io/badge/Android-3DDC84?${S}&logo=android&logoColor=white`,
+  "Qt": `https://img.shields.io/badge/Qt-%23217346.svg?${S}&logo=Qt&logoColor=white`,
+  "React": `https://img.shields.io/badge/react-%2320232a.svg?${S}&logo=react&logoColor=%2361DAFB`,
   "Unreal Engine": `https://img.shields.io/badge/unrealengine-%23313131.svg?${S}&logo=unrealengine&logoColor=white`,
   "Bevy": `https://img.shields.io/badge/bevy-%23232326.svg?${S}&logo=bevy&logoColor=white`,
   "XFCE": `https://img.shields.io/badge/XFCE-%232284F2.svg?${S}&logo=xfce&logoColor=white`,
@@ -84,14 +85,14 @@ const CATALOG = {
   "Bitwarden": `https://img.shields.io/badge/bitwarden-%23175DDC.svg?${S}&logo=bitwarden&logoColor=white`,
 };
 
-// Langage GitHub -> badge
-const LANG_MAP = {
-  Java: "Java", TypeScript: "TypeScript", Rust: "Rust", Shell: "Bash Script",
-  PowerShell: "PowerShell", Python: "Python", Kotlin: "Kotlin", HTML: "HTML5",
-  JavaScript: "JavaScript", CSS: "CSS3", C: "C", "C#": "C#", "C++": "C++", CMake: "CMake",
-};
 
-// Fichier présent dans un repo -> badge(s)
+// Les langages ne sont pas affichés dans le Tech Stack : la carte "Most Used Languages" les montre déjà.
+const LANGUAGES = new Set([
+  "Bash Script", "C", "C#", "C++", "CSS3", "HTML5", "Java", "JavaScript", "Kotlin",
+  "PowerShell", "Python", "Rust", "TypeScript",
+]);
+
+// Fichier présent dans un repo (n'importe où dans l'arborescence) -> badge(s)
 const FILE_RULES = [
   [/(^|\/)Cargo\.toml$/, ["Rust"]],
   [/(^|\/)package\.json$/, ["NodeJS", "NPM"]],
@@ -107,9 +108,14 @@ const FILE_RULES = [
   [/(^|\/)nginx\.conf$/, ["Nginx"]],
   [/\.(sqlite3?|db3?)$/, ["SQLite"]],
   [/(^|\/)azure-pipelines\.ya?ml$|\.bicep$/, ["Azure"]],
+  [/(^|\/)(Dockerfile(\..+)?|docker-compose\.ya?ml|compose\.ya?ml)$/, ["Docker"]],
+  [/(^|\/)\.github\/workflows\/[^/]+\.ya?ml$/, ["GitHub Actions"]],
+  [/(^|\/)build\.gradle(\.kts)?$|(^|\/)gradlew$/, ["Gradle"]],
+  [/(^|\/)AndroidManifest\.xml$/, ["Android"]],
+  [/\.(qml|ui)$/, ["Qt"]],
 ];
 
-// Dépendance dans package.json / Cargo.toml (à la racine) -> badge
+// Dépendance dans n'importe quel package.json / Cargo.toml / requirements.txt / pyproject.toml -> badge
 const NPM_DEPS = [
   [/^electron$/, "Electron.js"],
   [/^(jsonwebtoken|jose)$/, "JWT"],
@@ -121,15 +127,34 @@ const NPM_DEPS = [
   [/^@types\/bun$|^bun-types$/, "Bun"],
   [/^@azure\//, "Azure"],
   [/^(sqlite3|better-sqlite3)$/, "SQLite"],
+  [/^(react|react-dom)$/, "React"],
 ];
 const CARGO_DEPS = [
   [/^\s*bevy\b/m, "Bevy"],
   [/^\s*jsonwebtoken\b/m, "JWT"],
   [/^\s*(rusqlite|sqlx)\b/m, "SQLite"],
 ];
+const PY_DEPS = [
+  [/^\s*["']?flask\b/im, "Flask"],
+  [/^\s*["']?(pyside\d*|pyqt\d*)\b/im, "Qt"],
+  [/^\s*["']?selenium\b/im, "Selenium"],
+  [/^\s*["']?playwright\b/im, "Playwright"],
+  [/^\s*["']?(pyjwt|python-jose)\b/im, "JWT"],
+];
+
+// Topic GitHub -> badge. Un topic qui correspond au nom d'un badge du CATALOG marche tout seul
+// (ex: "raspberry-pi", "pi-hole", "home-assistant", "plex"). Ces alias couvrent les autres cas.
+const norm = (s) => s.toLowerCase().replace(/#/g, "sharp").replace(/\+/g, "plus").replace(/[^a-z0-9]/g, "");
+const TOPIC_ALIASES = {
+  dotnet: ".Net", csharp: "C#", cpp: "C++", html: "HTML5", css: "CSS3", bash: "Bash Script",
+  shell: "Bash Script", electron: "Electron.js", node: "NodeJS", nodejs: "NodeJS",
+  powerbi: "Power Bi", unrealengine: "Unreal Engine", androidstudio: "Android",
+};
+const TOPIC_MAP = new Map(Object.keys(CATALOG).map((b) => [norm(b), b]));
+for (const [t, b] of Object.entries(TOPIC_ALIASES)) TOPIC_MAP.set(t, b);
 
 const headers = {
-  Authorization: `Bearer ${TOKEN}`,
+  ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}),
   Accept: "application/vnd.github+json",
   "X-GitHub-Api-Version": "2022-11-28",
   "User-Agent": "profile-tech-stack",
@@ -146,43 +171,54 @@ async function gh(url, { raw = false } = {}) {
 }
 
 async function listRepos() {
+  const base = TOKEN
+    ? "https://api.github.com/user/repos?affiliation=owner"
+    : `https://api.github.com/users/${OWNER}/repos?type=owner`;
   const repos = [];
   for (let page = 1; ; page++) {
-    const batch = await gh(
-      `https://api.github.com/user/repos?affiliation=owner&per_page=100&page=${page}`
-    );
+    const batch = await gh(`${base}&per_page=100&page=${page}`);
     repos.push(...batch);
     if (batch.length < 100) break;
   }
   return repos;
 }
 
+const SELF = `${OWNER}/${OWNER}`.toLowerCase(); // le repo de profil lui-même n'est pas un projet
 const repos = (await listRepos()).filter(
   (r) =>
+    r.full_name.toLowerCase() !== SELF &&
     !(EXCLUDE_FORKS && r.fork) &&
     !(EXCLUDE_ARCHIVED && r.archived) &&
     !EXCLUDE_REPOS.has(r.full_name)
 );
+if (!repos.length) throw new Error("Aucun repo trouvé : vérifie le token et ses permissions");
 
 const hits = new Map(); // badge -> Set(repos)
 const add = (badge, repo) => {
-  if (!CATALOG[badge]) return;
+  if (!CATALOG[badge] || LANGUAGES.has(badge)) return;
   if (!hits.has(badge)) hits.set(badge, new Set());
   hits.get(badge).add(repo);
 };
 
+const MAX_MANIFESTS = 20; // par type de fichier et par repo
+const rawFile = (full, path) =>
+  gh(`https://api.github.com/repos/${full}/contents/${path.split("/").map(encodeURIComponent).join("/")}`, { raw: true });
+
 for (const r of repos) {
-  // 1) Langages
-  const langs = (await gh(`https://api.github.com/repos/${r.full_name}/languages`)) || {};
-  for (const name of Object.keys(langs)) if (LANG_MAP[name]) add(LANG_MAP[name], r.full_name);
+  // 1) Topics GitHub
+  for (const t of r.topics || []) {
+    const b = TOPIC_MAP.get(norm(t));
+    if (b) add(b, r.full_name);
+  }
 
   // 2) Fichiers
   const tree = await gh(
     `https://api.github.com/repos/${r.full_name}/git/trees/${encodeURIComponent(r.default_branch)}?recursive=1`
   );
   const paths = (tree?.tree || [])
+    .filter((t) => t.type === "blob")
     .map((t) => t.path)
-    .filter((p) => !/(^|\/)(node_modules|vendor|\.git)\//.test(p));
+    .filter((p) => !/(^|\/)(node_modules|vendor|\.git|dist|build|target)\//.test(p));
   if (tree?.truncated) console.log(`  (arborescence tronquée : ${r.full_name})`);
   for (const p of paths) {
     for (const [re, badges] of FILE_RULES) {
@@ -190,36 +226,52 @@ for (const r of repos) {
     }
   }
 
-  // 3) Dépendances à la racine
-  if (paths.includes("package.json")) {
-    const txt = await gh(`https://api.github.com/repos/${r.full_name}/contents/package.json`, { raw: true });
+  // 3) Dépendances, dans tous les manifestes (monorepos compris)
+  const manifests = (re) => paths.filter((p) => re.test(p)).slice(0, MAX_MANIFESTS);
+  for (const p of manifests(/(^|\/)package\.json$/)) {
     try {
-      const pkg = JSON.parse(txt || "{}");
+      const pkg = JSON.parse((await rawFile(r.full_name, p)) || "{}");
       const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
       for (const d of deps) for (const [re, b] of NPM_DEPS) if (re.test(d)) add(b, r.full_name);
     } catch {}
   }
-  if (paths.includes("Cargo.toml")) {
-    const txt = (await gh(`https://api.github.com/repos/${r.full_name}/contents/Cargo.toml`, { raw: true })) || "";
+  for (const p of manifests(/(^|\/)Cargo\.toml$/)) {
+    const txt = (await rawFile(r.full_name, p)) || "";
     for (const [re, b] of CARGO_DEPS) if (re.test(txt)) add(b, r.full_name);
+  }
+  for (const p of manifests(/(^|\/)(requirements[^/]*\.txt|pyproject\.toml)$/)) {
+    const txt = (await rawFile(r.full_name, p)) || "";
+    for (const [re, b] of PY_DEPS) if (re.test(txt)) add(b, r.full_name);
   }
 }
 
-const detected = new Set(
-  [...hits].filter(([, set]) => set.size >= MIN_REPOS).map(([badge]) => badge)
-);
+// ---- Historique cumulatif : tout ce qui a été détecté un jour reste affiché ----
+const history = existsSync(HISTORY) ? JSON.parse(readFileSync(HISTORY, "utf8")) : {};
+for (const b of LANGUAGES) delete history[b];
+const today = new Date().toISOString().slice(0, 10);
+const detected = new Set();
+for (const [badge, set] of hits) {
+  if (set.size < MIN_REPOS) continue;
+  detected.add(badge);
+  const entry = history[badge] || { firstSeen: today, repos: [] };
+  entry.repos = [...new Set([...entry.repos, ...set])].sort();
+  history[badge] = entry;
+}
+const sortedHistory = Object.fromEntries(Object.keys(history).sort().map((k) => [k, history[k]]));
+const historyText = JSON.stringify(sortedHistory, null, 2) + "\n";
+if (!existsSync(HISTORY) || readFileSync(HISTORY, "utf8") !== historyText) writeFileSync(HISTORY, historyText);
+
 // Catégories affichées dans le README, dans cet ordre. Chaque catégorie est en ordre alphabétique.
 // Un badge absent de toutes les catégories est placé dans "Other" à la fin.
 const GROUPS = [
-  ["Languages", ["Bash Script", "C", "C#", "C++", "CSS3", "HTML5", "Java", "JavaScript", "Kotlin", "PowerShell", "Python", "Rust", "TypeScript"]],
-  ["Runtime & Web", [".Net", "Bun", "Electron.js", "JWT", "Nginx", "NodeJS", "NPM", "SQLite", "Tampermonkey", "Vite"]],
-  ["Graphics & Native", ["Bevy", "CMake", "FFmpeg", "nVIDIA", "OpenGL", "Unreal Engine", "WebGL"]],
-  ["Cloud", ["Azure", "Cloudflare", "Firebase"]],
+  ["Runtime & Web", [".Net", "Bun", "Electron.js", "Flask", "JWT", "Nginx", "NodeJS", "NPM", "React", "SQLite", "Tampermonkey", "Vite"]],
+  ["Graphics & Native", ["Android", "Bevy", "CMake", "FFmpeg", "Gradle", "nVIDIA", "OpenGL", "Qt", "Unreal Engine", "WebGL"]],
+  ["Cloud", ["Azure", "Cloudflare", "Docker", "Firebase", "GitHub Actions"]],
   ["Testing", ["Playwright", "Selenium"]],
   ["Tools", ["Confluence", "Git", "Jira", "Notion", "Power Bi"]],
   ["Systems & Self-hosting", ["Bitwarden", "Home Assistant", "Pi-Hole", "Plex", "Prometheus", "Raspberry Pi", "TOR", "XFCE"]],
 ];
-const wantedSet = new Set(Object.keys(CATALOG).filter((b) => detected.has(b) || MANUAL.includes(b)));
+const wantedSet = new Set(Object.keys(CATALOG).filter((b) => history[b] && !LANGUAGES.has(b)));
 const grouped = new Set(GROUPS.flatMap(([, items]) => items));
 const others = [...wantedSet].filter((b) => !grouped.has(b)).sort((a, b) => a.localeCompare(b));
 // Disposition des titres de catégories : "A" gras au-dessus, "B" gras en ligne, "C" titre h4, "H3" titre h3.
@@ -230,19 +282,18 @@ const titleFor = {
   C: (t) => `#### ${t}\n`,
   H3: (t) => `### ${t}\n`,
 }[LAYOUT];
-// Commentaire invisible sur le profil : auto = détecté dans tes repos, manual = forcé via MANUAL.
-const tag = (b) => {
-  const auto = detected.has(b), manual = MANUAL.includes(b);
-  return `<!-- ${auto && manual ? "auto + manual" : auto ? "auto" : "manual"} -->`;
-};
+// Commentaire invisible sur le profil : auto = vu dans tes repos aujourd'hui, history = gardé de l'historique.
+const tag = (b) => `<!-- ${detected.has(b) ? "auto" : "history"} -->`;
+// Texte alternatif du badge : "label" optionnel dans tech-history.json (ex: "Azure M365").
+const labelOf = (b) => history[b]?.label || b;
 const sections = [...GROUPS, ["Other", others]]
   .map(([title, items]) => [title, items.filter((b) => wantedSet.has(b))])
   .filter(([, items]) => items.length > 0)
-  .map(([title, items]) => `${titleFor(title)}${items.map((b) => `![${b}](${CATALOG[b]})${tag(b)}`).join("\n")}`);
+  .map(([title, items]) => `${titleFor(title)}${items.map((b) => `![${labelOf(b)}](${CATALOG[b]})${tag(b)}`).join("\n")}`);
 const wanted = [...wantedSet];
 const note =
-  "<!-- Bloc généré automatiquement : toute modification ici sera écrasée. " +
-  "auto = détecté dans tes repos, manual = ajouté via la liste MANUAL du script. -->";
+  "<!-- Bloc généré automatiquement par tech.mjs : toute modification ici sera écrasée. " +
+  "Ajoute un topic GitHub ou du code dans un repo, ou retire un badge dans tech-history.json. -->";
 const block = `${START}\n${note}\n${sections.join("\n\n")}\n${END}`;
 
 const current = readFileSync(README, "utf8");
