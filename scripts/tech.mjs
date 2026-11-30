@@ -24,7 +24,7 @@ const END = "<!-- TECH-END -->";
 const EXCLUDE_FORKS = true;
 const EXCLUDE_ARCHIVED = false; // un repo archivé reste une techno que tu as utilisée
 // Organisations GitHub dont les repos comptent aussi dans la stack (noms exacts). Vide par défaut : on n'inclut jamais une organisation sans qu'elle soit listée ici.
-const ORGS = []; // ex: ["mon-organisation"]
+const ORGS = ["Oxides-Projects"]; // organisations dont les repos comptent aussi
 const EXCLUDE_REPOS = new Set([]); // ex: ["ThomasPixelsOf/old-stuff"]
 const MIN_REPOS = 1; // nombre de repos minimum pour afficher un badge détecté
 const BADGE_HEIGHT = 28; // hauteur d'un badge en pixels (18 = taille d'origine de shields.io)

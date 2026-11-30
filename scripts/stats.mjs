@@ -28,6 +28,8 @@ async function gh(url) {
   return res.json();
 }
 
+const ORGS = ["Oxides-Projects"]; // organisations dont les repos comptent aussi
+
 async function listRepos() {
   const repos = [];
   for (let page = 1; ; page++) {
@@ -37,7 +39,14 @@ async function listRepos() {
     repos.push(...batch);
     if (batch.length < 100) break;
   }
-  return repos;
+  for (const org of ORGS) {
+    for (let page = 1; ; page++) {
+      const batch = await gh(`https://api.github.com/orgs/${org}/repos?type=all&per_page=100&page=${page}`);
+      repos.push(...batch);
+      if (batch.length < 100) break;
+    }
+  }
+  return [...new Map(repos.map((r) => [r.full_name, r])).values()];
 }
 
 const repos = (await listRepos()).filter(
