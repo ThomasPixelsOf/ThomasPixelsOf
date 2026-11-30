@@ -5,5 +5,5 @@
   @media (prefers-color-scheme: dark){text{fill:#c9d1d9} .title{fill:#a371f7}}
 </style>
 <circle cx="25" cy="13" r="5" fill="#083fa1"/>
-<text x="36" y="17" font-size="12">Markdown 24.9%</text>
+<text x="36" y="17" font-size="12">Markdown 24.8%</text>
 </svg>
