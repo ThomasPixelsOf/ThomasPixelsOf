@@ -136,11 +136,10 @@ const mix = (hex, t) => {
 
 const W = 640, H = 215, CY = 100, R = 40;
 
-// Flamme UNIFIEE façon visualiseur audio circulaire (style NCS) : une seule forme fluide autour de l'anneau,
-// dont chaque zone monte et descend à son propre rythme comme une bande de fréquences. Plus la série est longue,
-// plus la flamme est haute et rapide. Symétrique gauche/droite, plus haute en haut. Animation SMIL (8 formes en boucle).
-const FLAME_BANDS = 96; // "bandes de fréquences" autour du cercle
-const FLAME_FRAMES = 8; // formes successives de l'animation
+// Flamme UNIFIEE : une seule couronne de feu autour de l'anneau, faite de langues effilées aux flancs creux qui se penchent,
+// vacillent et dansent autour du cercle (une vague de hauteur fait le tour). 3 couches (base, milieu, coeur chaud) à des vitesses
+// différentes. Plus la série est longue, plus la flamme est haute, dense et vive. Animation SMIL (8 formes en boucle).
+const FLAME_FRAMES = 8;
 function rng(seed) {
   let a = seed >>> 0;
   return () => {
@@ -150,60 +149,59 @@ function rng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function bandFrames(seed) {
+function flameFrames(T, seed) {
   const rand = rng(seed);
-  const half = FLAME_BANDS / 2;
-  const frames = [];
-  for (let f = 0; f < FLAME_FRAMES; f++) {
-    const raw = Array.from({ length: half + 1 }, () => rand());
-    // lissage léger entre bandes voisines : des "langues" larges plutôt que du bruit
-    const sm = raw.map((v, j) => 0.4 * v + 0.3 * (raw[j === 0 ? 1 : j - 1] + raw[j === half ? half - 1 : j + 1]));
-    const peak = Math.max(...sm);
-    frames.push(Array.from({ length: FLAME_BANDS }, (_, j) => sm[j <= half ? j : FLAME_BANDS - j] / peak)); // miroir gauche/droite, normalisé
-  }
-  return frames;
+  return Array.from({ length: FLAME_FRAMES }, () =>
+    Array.from({ length: T }, () => ({ h: 0.45 + 0.55 * rand(), lean: rand() - 0.5 }))
+  );
 }
-// courbe fermée lisse (Catmull-Rom converti en Bézier) passant par tous les points
-function smoothClosed(pts) {
-  const n = pts.length;
-  const f = (v) => v.toFixed(1);
-  let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])},${f(p2[1])}`;
-  }
-  return d + "Z";
-}
-function flameD(cx, level, ampScale, hole, frame) {
+function flameD(cx, level, ampScale, hole, T, fr, f) {
   const amp = Math.min(50, 14 + 4 * level) * ampScale; // hauteur maximale (50 : limite de la carte)
-  const pts = frame.map((v, j) => {
-    const th = (2 * Math.PI * j) / FLAME_BANDS - Math.PI / 2; // j = 0 : en haut
+  const half = Math.PI / T; // demi-largeur angulaire d'une langue
+  const wb = R * half * 0.85; // demi-largeur de la base d'une langue
+  const q = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
+  let d = "";
+  for (let i = 0; i < T; i++) {
+    const th = -Math.PI / 2 + (2 * Math.PI * i) / T; // langue 0 en haut
     const up = 0.5 + 0.5 * Math.cos(th + Math.PI / 2); // 1 en haut, 0 en bas
-    const env = 0.45 + 0.55 * up;
-    const r = R + 2 + amp * env * Math.pow(v, 1.35); // puissance > 1 : peu de pointes très hautes, le reste bas
-    return [cx + r * Math.cos(th), CY + r * Math.sin(th)];
-  });
-  // forme extérieure + trou circulaire (fill-rule evenodd) pour que l'intérieur de l'anneau reste vide
-  return `${smoothClosed(pts)}M${(cx - hole).toFixed(1)},${CY}a${hole},${hole} 0 1,0 ${2 * hole},0a${hole},${hole} 0 1,0 ${-2 * hole},0Z`;
+    // le feu MONTE : la direction de la langue est surtout vers le haut, un peu vers l'extérieur sur les côtés
+    const ar = 0.3 + 0.7 * Math.pow(1 - up, 2); // part de direction radiale (1 = vers l'extérieur)
+    let ux = ar * Math.cos(th), uy = ar * Math.sin(th) - (1 - ar);
+    const un = Math.hypot(ux, uy);
+    ux /= un; uy /= un;
+    const vx = -uy, vy = ux; // perpendiculaire (largeur de la langue)
+    const bx = cx + (R + 1) * Math.cos(th), by = CY + (R + 1) * Math.sin(th); // pied de la langue sur l'anneau
+    const wave = 0.7 + 0.3 * Math.cos((2 * Math.PI * f) / FLAME_FRAMES - (4 * Math.PI * i) / T); // la hauteur "fait le tour"
+    const h = amp * (0.15 + 0.85 * Math.pow(up, 1.2)) * fr[i].h * wave + 3;
+    const lean = fr[i].lean * wb * 1.1; // la pointe se penche à gauche ou à droite
+    const tx = bx + ux * h + vx * lean, ty = by + uy * h + vy * lean; // pointe
+    const blx = bx - vx * wb, bly = by - vy * wb, brx = bx + vx * wb, bry = by + vy * wb; // pied gauche / droit
+    // flancs creux : les points de contrôle sont près de l'axe, donc la langue s'effile vers la pointe
+    const clx = bx - vx * wb * 0.2 + ux * h * 0.5 + vx * lean * 0.5, cly = by - vy * wb * 0.2 + uy * h * 0.5 + vy * lean * 0.5;
+    const crx = bx + vx * wb * 0.2 + ux * h * 0.5 + vx * lean * 0.5, cry = by + vy * wb * 0.2 + uy * h * 0.5 + vy * lean * 0.5;
+    d += `${i === 0 ? "M" : "L"}${q(blx, bly)}Q${q(clx, cly)} ${q(tx, ty)}Q${q(crx, cry)} ${q(brx, bry)}`;
+  }
+  return `${d}ZM${(cx - hole).toFixed(1)},${CY}a${hole},${hole} 0 1,0 ${2 * hole},0a${hole},${hole} 0 1,0 ${-2 * hole},0Z`;
 }
-const flameLayer = (cx, level, ampScale, hole, fill, opacity, seed) => {
-  const ds = bandFrames(seed).map((fr) => flameD(cx, level, ampScale, hole, fr));
+const flameLayer = (cx, level, ampScale, hole, fill, opacity, seed, speed) => {
+  const T = 11 + level; // 12 à 21 langues
+  const ds = flameFrames(T, seed).map((fr, f) => flameD(cx, level, ampScale, hole, T, fr, f));
   const keyTimes = Array.from({ length: FLAME_FRAMES + 1 }, (_, i) => (i / FLAME_FRAMES).toFixed(3)).join(";");
-  const keySplines = Array.from({ length: FLAME_FRAMES }, () => "0.45 0 0.55 1").join(";");
-  const dur = (2.7 - 0.13 * level).toFixed(2); // plus la série est longue, plus ça bouge vite
+  const keySplines = Array.from({ length: FLAME_FRAMES }, () => "0.4 0 0.6 1").join(";");
+  const dur = ((2.2 - 0.09 * level) / speed).toFixed(2); // plus la série est longue, plus ça bouge vite
   return `<path fill-rule="evenodd" fill="${fill}" opacity="${opacity}" d="${ds[0]}"><animate attributeName="d" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keyTimes="${keyTimes}" keySplines="${keySplines}" values="${[...ds, ds[0]].join(";")}"/></path>`;
 };
 
-// Série à 0 : le feu s'est éteint, il reste de la fumée et quelques étincelles qui s'essoufflent (comme s'il manquait d'oxygène).
+// Série à 0 : le feu est éteint. 3 filets de fumée bien répartis sur le haut du cercle et 2 étincelles qui s'essoufflent.
 function smokeFx(cx) {
-  const top = CY - R - 2;
-  const puffs = [[-12, 0, 8], [3, 1.1, -6], [-4, 2.2, 10], [12, 3.3, -9], [-1, 4.4, 5]]
-    .map(([dx, delay, drift], i) => `<circle class="sm" style="--dx:${drift}px;animation-delay:-${delay}s" cx="${cx + dx}" cy="${top}" r="${5 + (i % 2) * 2}" fill="#8b949e"/>`)
+  const onRing = (dx) => CY - Math.sqrt(R * R - dx * dx) - 1; // y du haut de l'anneau à cette abscisse
+  const wisps = [[-26, 0, -7], [0, 1.9, 5], [26, 3.4, 8]]
+    .map(([dx, delay, drift]) => `<circle class="sm" style="--dx:${drift}px;animation-delay:-${delay}s" cx="${cx + dx}" cy="${onRing(dx)}" r="5" fill="#8b949e"/>`)
     .join("");
-  const sparks = [[-9, 0.4, -4], [8, 1.5, 5], [1, 2.3, -2]]
-    .map(([dx, delay, drift]) => `<circle class="sk" style="--dx:${drift}px;animation-delay:-${delay}s" cx="${cx + dx}" cy="${top + 1}" r="1.5" fill="#ff9f1a"/>`)
+  const sparks = [[-14, 1.1, -3], [15, 2.4, 4]]
+    .map(([dx, delay, drift]) => `<circle class="sk" style="--dx:${drift}px;animation-delay:-${delay}s" cx="${cx + dx}" cy="${onRing(dx)}" r="1.5" fill="#ff9f1a"/>`)
     .join("");
-  return `<g filter="url(#smk)">${puffs}</g>${sparks}`;
+  return `<g filter="url(#smk)">${wisps}</g>${sparks}`;
 }
 
 // Un anneau avec sa flamme : la couleur et la taille de la flamme dépendent du nombre de jours (même règle pour la série en cours et la plus longue).
@@ -217,8 +215,9 @@ function ring(cx, n, title, dates, id) {
   if (level > 0) {
     defs += `<radialGradient id="fg${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${CY}" r="${(R + 2 + amp).toFixed(1)}"><stop offset="${(R / (R + 2 + amp)).toFixed(2)}" stop-color="${color}"/><stop offset="0.55" stop-color="${color}"/><stop offset="1" stop-color="${mix(color, 0.6)}" stop-opacity="0.35"/></radialGradient>`;
     flames =
-      flameLayer(cx, level, 1, R - 1, rainbow ? "url(#rb)" : `url(#fg${id})`, 0.95, 11) +
-      flameLayer(cx, level, 0.55, R - 1, rainbow ? "#ffffff" : mix(color, 0.7), rainbow ? 0.4 : 0.9, 29);
+      flameLayer(cx, level, 1, R - 1, rainbow ? "url(#rb)" : `url(#fg${id})`, 0.95, 11, 1) +
+      flameLayer(cx, level, 0.72, R - 1, rainbow ? "#ffe9a8" : mix(color, 0.35), 0.92, 19, 1.35) +
+      flameLayer(cx, level, 0.42, R - 1, rainbow ? "#ffffff" : mix(color, 0.8), 0.95, 29, 1.9);
   }
   return (
     `<defs>${defs}</defs>` +
@@ -242,7 +241,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   .lbl{font-size:14px}
   .sub{font-size:12px}
   .sm{transform-box:fill-box;transform-origin:center;animation:sm 3.6s ease-out infinite}
-  @keyframes sm{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:.4}100%{opacity:0;transform:translate(var(--dx),-48px) scale(2.6)}}
+  @keyframes sm{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:.26}100%{opacity:0;transform:translate(var(--dx),-48px) scale(2.6)}}
   .sk{animation:sk 2.6s ease-out infinite}
   @keyframes sk{0%{opacity:0;transform:translate(0,0)}12%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-32px) scale(.3)}}
   .rb{animation:hue 6s linear infinite}

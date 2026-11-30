@@ -52,11 +52,12 @@ async function load() {
   const now = new Date();
   const lastYear = new Date(now.getTime() - 365 * 24 * 3600 * 1000);
   const main = await gql(
-    `query($l:String!,$from:DateTime!){user(login:$l){createdAt followers{totalCount} pullRequests{totalCount} issues{totalCount}
+    `query($l:String!,$from:DateTime!,$mfrom:DateTime!){user(login:$l){createdAt followers{totalCount} pullRequests{totalCount} issues{totalCount}
       repositoriesContributedTo(first:1,contributionTypes:[COMMIT,ISSUE,PULL_REQUEST,REPOSITORY]){totalCount}
       repositories(ownerAffiliations:OWNER,privacy:PUBLIC,first:100){nodes{stargazerCount}}
-      contributionsCollection(from:$from){totalCommitContributions totalPullRequestReviewContributions}}}`,
-    { l: LOGIN, from: lastYear.toISOString() }
+      contributionsCollection(from:$from){totalCommitContributions totalPullRequestReviewContributions}
+      month:contributionsCollection(from:$mfrom){totalCommitContributions}}}`,
+    { l: LOGIN, from: lastYear.toISOString(), mfrom: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString() }
   );
   const u = main.user;
   // commits au total : somme année par année depuis la création du compte (l'API limite chaque requête à 1 an)
@@ -72,6 +73,7 @@ async function load() {
     allCommits += d.user.contributionsCollection.totalCommitContributions;
   }
   return {
+    commitsMonth: u.month?.totalCommitContributions ?? null,
     commitsYear: u.contributionsCollection.totalCommitContributions,
     commitsAll: allCommits,
     prs: u.pullRequests?.totalCount ?? null,
@@ -84,7 +86,7 @@ async function load() {
 }
 
 const d = DEMO !== undefined
-  ? { commitsYear: 323, commitsAll: 480, prs: 0, issues: 7, contributed: 5, reviews: 0, stars: 1, followers: 2 }
+  ? { commitsMonth: 41, commitsYear: 323, commitsAll: 480, prs: 0, issues: 7, contributed: 5, reviews: 0, stars: 1, followers: 2 }
   : await load();
 
 // Rang : même formule que github-readme-stats (les étoiles et followers comptent dans le rang, même non affichés).
@@ -101,6 +103,7 @@ const rank = DEMO !== undefined && LEVELS.includes(DEMO) ? DEMO : computedRank; 
 
 const W = 495, H = 195;
 const rows = [
+  ["Total Commits (this month):", d.commitsMonth],
   ["Total Commits (last year):", d.commitsYear],
   ["Total Commits (all time):", d.commitsAll],
   ["Total PRs:", d.prs],
@@ -181,7 +184,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
 </defs>
 <text class="title" x="25" y="35">${esc(LOGIN)} Github Stats :</text>
-${rows.map(([l, v], i) => `<text class="lbl" x="25" y="${72 + i * 25}">${esc(l)}</text><text class="val" x="245" y="${72 + i * 25}">${v ?? "n/a"}</text>`).join("\n")}
+${rows.map(([l, v], i) => `<text class="lbl" x="25" y="${66 + i * 22}">${esc(l)}</text><text class="val" x="245" y="${66 + i * 22}">${v ?? "n/a"}</text>`).join("\n")}
 ${star}
 <text class="cap" x="410" y="160" text-anchor="middle">Rank ${rank}</text>
 </svg>
