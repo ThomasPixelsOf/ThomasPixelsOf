@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="106" viewBox="335 47 120 106" font-family="Segoe UI, Ubuntu, Sans-Serif">
+<style>
+  text{fill:#434d58}
+  .title{font-size:18px;font-weight:600;fill:#2f80ed}
+  .lbl{font-size:14px;font-weight:600}
+  .val{font-size:14px;font-weight:700}
+  .track{stroke:#d0d7de}
+  .ring{stroke:#2f80ed}
+  .rank{font-size:30px;font-weight:700}
+  @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.title{fill:#58a6ff}.track{stroke:#30363d}.ring{stroke:#58a6ff}}
+</style>
+<text class="title" x="25" y="35">ThomasPixelsOf's GitHub Stats</text>
+<text class="lbl" x="25" y="72">Total Commits (last year):</text><text class="val" x="245" y="72">323</text>
+<text class="lbl" x="25" y="97">Total Commits (all time):</text><text class="val" x="245" y="97">480</text>
+<text class="lbl" x="25" y="122">Total PRs:</text><text class="val" x="245" y="122">0</text>
+<text class="lbl" x="25" y="147">Total Issues:</text><text class="val" x="245" y="147">7</text>
+<text class="lbl" x="25" y="172">Contributed to (last year):</text><text class="val" x="245" y="172">5</text>
+<circle class="track" cx="395" cy="105" r="38" fill="none" stroke-width="6"/>
+<circle class="ring" cx="395" cy="105" r="38" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="193.4 238.8" transform="rotate(-90 395 105)"/>
+<text class="rank" x="395" y="116" text-anchor="middle">A</text>
+</svg>

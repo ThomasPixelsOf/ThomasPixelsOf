@@ -1,6 +1,6 @@
 # Archive des rangs de la carte GitHub Stats
 
-Toutes les versions du design du rang, de la première (01) à l'actuelle (04), côte à côte pour chaque rang. Les chiffres sont des **valeurs d'exemple** : seule la note (lettre ou étoile) compte. La vraie carte est `assets/stats-card.svg`. Chaque image est dans le dossier de sa version.
+Toutes les versions du design du rang, de la première (01) à l'actuelle (04), côte à côte pour chaque rang. Les chiffres sont des **valeurs d'exemple** : seule la note (lettre ou étoile) compte. La vraie carte est `assets/stats-card.svg`. Le tableau montre uniquement l'icône du rang ; la carte complète de chaque rang est dans le dossier de sa version (`rank-X.svg`).
 
 | N° | Version |
 |---|---|
@@ -11,12 +11,12 @@ Toutes les versions du design du rang, de la première (01) à l'actuelle (04), 
 
 | Rang | 01 | 02 | 03 | 04 |
 |---|---|---|---|---|
-| C | <img src="01-lettre-dans-un-anneau/rank-C.svg" width="300"> | <img src="02-etoile-dans-un-anneau/rank-C.svg" width="300"> | <img src="03-etoile-kirby/rank-C.svg" width="300"> | <img src="04-etoile-kirby-degrade/rank-C.svg" width="300"> |
-| C+ | <img src="01-lettre-dans-un-anneau/rank-C-plus.svg" width="300"> | <img src="02-etoile-dans-un-anneau/rank-C-plus.svg" width="300"> | <img src="03-etoile-kirby/rank-C-plus.svg" width="300"> | <img src="04-etoile-kirby-degrade/rank-C-plus.svg" width="300"> |
-| B- | <img src="01-lettre-dans-un-anneau/rank-B-minus.svg" width="300"> | <img src="02-etoile-dans-un-anneau/rank-B-minus.svg" width="300"> | <img src="03-etoile-kirby/rank-B-minus.svg" width="300"> | <img src="04-etoile-kirby-degrade/rank-B-minus.svg" width="300"> |
-| B | <img src="01-lettre-dans-un-anneau/rank-B.svg" width="300"> | <img src="02-etoile-dans-un-anneau/rank-B.svg" width="300"> | <img src="03-etoile-kirby/rank-B.svg" width="300"> | <img src="04-etoile-kirby-degrade/rank-B.svg" width="300"> |
-| B+ | <img src="01-lettre-dans-un-anneau/rank-B-plus.svg" width="300"> | <img src="02-etoile-dans-un-anneau/rank-B-plus.svg" width="300"> | <img src="03-etoile-kirby/rank-B-plus.svg" width="300"> | <img src="04-etoile-kirby-degrade/rank-B-plus.svg" width="300"> |
-| A- | <img src="01-lettre-dans-un-anneau/rank-A-minus.svg" width="300"> | <img src="02-etoile-dans-un-anneau/rank-A-minus.svg" width="300"> | <img src="03-etoile-kirby/rank-A-minus.svg" width="300"> | <img src="04-etoile-kirby-degrade/rank-A-minus.svg" width="300"> |
-| A | <img src="01-lettre-dans-un-anneau/rank-A.svg" width="300"> | <img src="02-etoile-dans-un-anneau/rank-A.svg" width="300"> | <img src="03-etoile-kirby/rank-A.svg" width="300"> | <img src="04-etoile-kirby-degrade/rank-A.svg" width="300"> |
-| A+ | <img src="01-lettre-dans-un-anneau/rank-A-plus.svg" width="300"> | <img src="02-etoile-dans-un-anneau/rank-A-plus.svg" width="300"> | <img src="03-etoile-kirby/rank-A-plus.svg" width="300"> | <img src="04-etoile-kirby-degrade/rank-A-plus.svg" width="300"> |
-| S | <img src="01-lettre-dans-un-anneau/rank-S.svg" width="300"> | <img src="02-etoile-dans-un-anneau/rank-S.svg" width="300"> | <img src="03-etoile-kirby/rank-S.svg" width="300"> | <img src="04-etoile-kirby-degrade/rank-S.svg" width="300"> |
+| C | <img src="01-lettre-dans-un-anneau/icon-C.svg" width="110"> | <img src="02-etoile-dans-un-anneau/icon-C.svg" width="110"> | <img src="03-etoile-kirby/icon-C.svg" width="110"> | <img src="04-etoile-kirby-degrade/icon-C.svg" width="110"> |
+| C+ | <img src="01-lettre-dans-un-anneau/icon-C-plus.svg" width="110"> | <img src="02-etoile-dans-un-anneau/icon-C-plus.svg" width="110"> | <img src="03-etoile-kirby/icon-C-plus.svg" width="110"> | <img src="04-etoile-kirby-degrade/icon-C-plus.svg" width="110"> |
+| B- | <img src="01-lettre-dans-un-anneau/icon-B-minus.svg" width="110"> | <img src="02-etoile-dans-un-anneau/icon-B-minus.svg" width="110"> | <img src="03-etoile-kirby/icon-B-minus.svg" width="110"> | <img src="04-etoile-kirby-degrade/icon-B-minus.svg" width="110"> |
+| B | <img src="01-lettre-dans-un-anneau/icon-B.svg" width="110"> | <img src="02-etoile-dans-un-anneau/icon-B.svg" width="110"> | <img src="03-etoile-kirby/icon-B.svg" width="110"> | <img src="04-etoile-kirby-degrade/icon-B.svg" width="110"> |
+| B+ | <img src="01-lettre-dans-un-anneau/icon-B-plus.svg" width="110"> | <img src="02-etoile-dans-un-anneau/icon-B-plus.svg" width="110"> | <img src="03-etoile-kirby/icon-B-plus.svg" width="110"> | <img src="04-etoile-kirby-degrade/icon-B-plus.svg" width="110"> |
+| A- | <img src="01-lettre-dans-un-anneau/icon-A-minus.svg" width="110"> | <img src="02-etoile-dans-un-anneau/icon-A-minus.svg" width="110"> | <img src="03-etoile-kirby/icon-A-minus.svg" width="110"> | <img src="04-etoile-kirby-degrade/icon-A-minus.svg" width="110"> |
+| A | <img src="01-lettre-dans-un-anneau/icon-A.svg" width="110"> | <img src="02-etoile-dans-un-anneau/icon-A.svg" width="110"> | <img src="03-etoile-kirby/icon-A.svg" width="110"> | <img src="04-etoile-kirby-degrade/icon-A.svg" width="110"> |
+| A+ | <img src="01-lettre-dans-un-anneau/icon-A-plus.svg" width="110"> | <img src="02-etoile-dans-un-anneau/icon-A-plus.svg" width="110"> | <img src="03-etoile-kirby/icon-A-plus.svg" width="110"> | <img src="04-etoile-kirby-degrade/icon-A-plus.svg" width="110"> |
+| S | <img src="01-lettre-dans-un-anneau/icon-S.svg" width="110"> | <img src="02-etoile-dans-un-anneau/icon-S.svg" width="110"> | <img src="03-etoile-kirby/icon-S.svg" width="110"> | <img src="04-etoile-kirby-degrade/icon-S.svg" width="110"> |

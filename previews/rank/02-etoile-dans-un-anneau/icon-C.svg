@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="106" viewBox="335 47 120 106" font-family="Segoe UI, Ubuntu, Sans-Serif">
+<style>
+  text{fill:#434d58}
+  .title{font-size:18px;font-weight:600;fill:#8250df}
+  .lbl{font-size:14px;font-weight:600}
+  .val{font-size:14px;font-weight:700}
+  .track{stroke:#d0d7de}
+  .ring{stroke:#8250df}
+  .cap{font-size:12px;fill:#6e7781}
+  .pulse{transform-box:fill-box;transform-origin:center;animation:pl 1.8s ease-in-out infinite}
+  @keyframes pl{50%{transform:scale(1.1)}}
+  .spin{transform-origin:395px 105px;animation:sp 12s linear infinite}
+  .orb{transform-origin:395px 105px;animation:sp 3.5s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .tw{transform-box:fill-box;transform-origin:center;animation:tw 1.6s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.15;transform:scale(.5)}50%{opacity:1;transform:scale(1.2)}}
+  .hue{animation:hu 5s linear infinite}
+  @keyframes hu{to{filter:hue-rotate(360deg)}}
+  @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.title{fill:#a371f7}.track{stroke:#30363d}.ring{stroke:#a371f7}.cap{fill:#8b949e}}
+</style>
+<defs>
+  <filter id="sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b30"/><stop offset="0.25" stop-color="#ffd60a"/><stop offset="0.5" stop-color="#34c759"/><stop offset="0.75" stop-color="#0a84ff"/><stop offset="1" stop-color="#bf5af2"/></linearGradient>
+</defs>
+<text class="title" x="25" y="35">ThomasPixelsOf Github Stats :</text>
+<text class="lbl" x="25" y="72">Total Commits (last year):</text><text class="val" x="245" y="72">323</text>
+<text class="lbl" x="25" y="97">Total Commits (all time):</text><text class="val" x="245" y="97">480</text>
+<text class="lbl" x="25" y="122">Total PRs:</text><text class="val" x="245" y="122">0</text>
+<text class="lbl" x="25" y="147">Total Issues:</text><text class="val" x="245" y="147">7</text>
+<text class="lbl" x="25" y="172">Contributed to (last year):</text><text class="val" x="245" y="172">5</text>
+<circle class="track" cx="395" cy="105" r="38" fill="none" stroke-width="6"/>
+<circle class="ring" cx="395" cy="105" r="38" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="14.3 238.8" transform="rotate(-90 395 105)"/>
+<polygon class="" points="395.00,86.00 400.00,98.12 413.07,99.13 403.08,107.63 406.17,120.37 395.00,113.50 383.83,120.37 386.92,107.63 376.93,99.13 390.00,98.12" fill="none" stroke="#6e7781" stroke-width="2" stroke-linejoin="round"/>
+<text class="cap" x="395" y="166" text-anchor="middle">Rank C</text>
+</svg>
