@@ -1,172 +1,32 @@
 {
-  ".Net": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
-  },
-  "Azure": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ],
-    "label": "Azure M365"
-  },
   "Bevy": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "ThomasPixelsOf/Rust-Engine",
-      "legacy"
-    ]
+    "firstSeen": "2026-10-21"
   },
   "Bun": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "ThomasPixelsOf/Tenant-test",
-      "ThomasPixelsOf/Translate-Express",
-      "ThomasPixelsOf/pixelandia",
-      "legacy"
-    ]
-  },
-  "CMake": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
-  },
-  "Cloudflare": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
-  },
-  "Confluence": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
+    "firstSeen": "2026-10-21"
   },
   "Electron.js": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "ThomasPixelsOf/Mod-Version-Inspector",
-      "legacy"
-    ]
-  },
-  "FFmpeg": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
-  },
-  "Firebase": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
-  },
-  "Git": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
+    "firstSeen": "2026-10-21"
   },
   "GitHub Actions": {
-    "firstSeen": "2026-11-30",
-    "repos": [
-      "ThomasPixelsOf/Tenant-test",
-      "ThomasPixelsOf/Translate-Express"
-    ]
+    "firstSeen": "2026-11-30"
   },
   "JWT": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "ThomasPixelsOf/Tenant-test",
-      "legacy"
-    ]
-  },
-  "Jira": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
+    "firstSeen": "2026-10-21"
   },
   "NPM": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "ThomasPixelsOf/EcoPrompt-VSCode-Extension",
-      "ThomasPixelsOf/Mod-Version-Inspector",
-      "ThomasPixelsOf/Tenant-test",
-      "ThomasPixelsOf/Translate-Express",
-      "ThomasPixelsOf/pixelandia",
-      "legacy"
-    ]
-  },
-  "Nginx": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
+    "firstSeen": "2026-10-21"
   },
   "NodeJS": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "ThomasPixelsOf/EcoPrompt-VSCode-Extension",
-      "ThomasPixelsOf/Mod-Version-Inspector",
-      "ThomasPixelsOf/Tenant-test",
-      "ThomasPixelsOf/Translate-Express",
-      "ThomasPixelsOf/pixelandia",
-      "legacy"
-    ]
-  },
-  "OpenGL": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
+    "firstSeen": "2026-10-21"
   },
   "Playwright": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "ThomasPixelsOf/Tenant-test",
-      "legacy"
-    ]
-  },
-  "Raspberry Pi": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
+    "firstSeen": "2026-10-21"
   },
   "React": {
-    "firstSeen": "2026-11-30",
-    "repos": [
-      "ThomasPixelsOf/Tenant-test"
-    ]
-  },
-  "SQLite": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
-  },
-  "Selenium": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
+    "firstSeen": "2026-11-30"
   },
   "Vite": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "ThomasPixelsOf/Tenant-test",
-      "legacy"
-    ]
-  },
-  "WebGL": {
-    "firstSeen": "2026-10-21",
-    "repos": [
-      "legacy"
-    ]
+    "firstSeen": "2026-10-21"
   }
 }

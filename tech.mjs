@@ -2,7 +2,7 @@
 // 100 % automatique : aucune liste à écrire à la main.
 //  - Détection dans tous tes repos (publics + privés) : fichiers, dépendances
 //    (à n'importe quelle profondeur) et topics GitHub (ex: topic "raspberry-pi" -> badge Raspberry Pi).
-//  - Cumulatif : tout ce qui a été détecté est gardé dans tech-history.json, un badge ne disparait jamais
+//  - Cumulatif : tout ce qui a été détecté est gardé dans tech-history.json (techno + date, sans noms de repos), un badge ne disparait jamais
 //    parce qu'un repo est supprimé/archivé. Pour retirer un badge : supprime-le de tech-history.json.
 //  - Seul le bloc entre TECH-START et TECH-END du README est réécrit.
 // Node 20+, aucune dépendance. Variable d'environnement : GH_STATS_TOKEN (Metadata + Contents en lecture).
@@ -248,14 +248,14 @@ for (const r of repos) {
 // ---- Historique cumulatif : tout ce qui a été détecté un jour reste affiché ----
 const history = existsSync(HISTORY) ? JSON.parse(readFileSync(HISTORY, "utf8")) : {};
 for (const b of LANGUAGES) delete history[b];
+// Confidentialité : ce fichier est public, on ne stocke JAMAIS de noms de repos (les repos privés sont lus aussi).
+for (const e of Object.values(history)) delete e.repos;
 const today = new Date().toISOString().slice(0, 10);
 const detected = new Set();
 for (const [badge, set] of hits) {
   if (set.size < MIN_REPOS) continue;
   detected.add(badge);
-  const entry = history[badge] || { firstSeen: today, repos: [] };
-  entry.repos = [...new Set([...entry.repos, ...set])].sort();
-  history[badge] = entry;
+  history[badge] = history[badge] || { firstSeen: today };
 }
 const sortedHistory = Object.fromEntries(Object.keys(history).sort().map((k) => [k, history[k]]));
 const historyText = JSON.stringify(sortedHistory, null, 2) + "\n";
