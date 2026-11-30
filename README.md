@@ -29,6 +29,7 @@
 
 **Graphics & Native**<br/>
 <a href="https://bevy.org/"><img alt="Bevy" src="https://img.shields.io/badge/bevy-%23232326.svg?style=plastic&logo=bevy&logoColor=white" height="28"></a><!-- auto -->
+<a href="https://www.egui.rs/"><img alt="egui" src="assets/badges/egui.svg" height="28"></a><!-- auto -->
 <a href="https://wgpu.rs/"><img alt="wgpu" src="assets/badges/wgpu.svg" height="28"></a><!-- auto -->
 <a href="https://www.w3.org/TR/WGSL/"><img alt="WGSL" src="assets/badges/wgsl.svg" height="28"></a><!-- auto -->
 

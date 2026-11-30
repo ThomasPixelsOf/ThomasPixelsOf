@@ -71,6 +71,9 @@
   "bcrypt": {
     "firstSeen": "2026-11-30"
   },
+  "egui": {
+    "firstSeen": "2026-11-30"
+  },
   "happy-dom": {
     "firstSeen": "2026-11-30"
   },

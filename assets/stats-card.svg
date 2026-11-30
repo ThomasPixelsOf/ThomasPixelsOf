@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195" font-family="Segoe UI, Ubuntu, Sans-Serif">
-<!-- personal rank A: score 0.73, 7 active 30-day windows of 16 | diagnostic: commits visible month/year/all = 187/230/230; hidden private contributions month/year/all = 0/391/391 (commit totals marked ~ include them: the token cannot itemize private contributions) -->
+<!-- personal rank A: score 0.73, 7 active 30-day windows of 16 | diagnostic: commits visible month/year/all = 191/365/365; hidden private contributions month/year/all = 0/391/391 (commit totals marked ~ include them: the token cannot itemize private contributions); public commits outside own repos (orgs, others) month/year/all = 0/131/131 -->
 <style>
   text{fill:#434d58}
   .title{font-size:18px;font-weight:600;fill:#8250df}
@@ -26,12 +26,12 @@
   <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
 </defs>
 <text class="title" x="25" y="35">ThomasPixelsOf Github Stats :</text>
-<text class="lbl" x="25" y="66">Total Commits (this month):</text><text class="val" x="245" y="66">187</text>
-<text class="lbl" x="25" y="88">Total Commits (last year):</text><text class="val" x="245" y="88">~621</text>
-<text class="lbl" x="25" y="110">Total Commits (all time):</text><text class="val" x="245" y="110">~621</text>
+<text class="lbl" x="25" y="66">Total Commits (this month):</text><text class="val" x="245" y="66">191</text>
+<text class="lbl" x="25" y="88">Total Commits (last year):</text><text class="val" x="245" y="88">~756</text>
+<text class="lbl" x="25" y="110">Total Commits (all time):</text><text class="val" x="245" y="110">~756</text>
 <text class="lbl" x="25" y="132">Total PRs:</text><text class="val" x="245" y="132">0</text>
 <text class="lbl" x="25" y="154">Total Issues:</text><text class="val" x="245" y="154">7</text>
-<text class="lbl" x="25" y="176">Contributed to (last year):</text><text class="val" x="245" y="176">2</text>
+<text class="lbl" x="25" y="176">Contributed to (last year):</text><text class="val" x="245" y="176">4</text>
 <g transform="translate(427 98) scale(1.22) translate(-427 -98)"><g class="bounce"><polygon class="gl" points="427.00,67.00 435.82,85.86 456.48,88.42 441.27,102.64 445.22,123.08 427.00,113.00 408.78,123.08 412.73,102.64 397.52,88.42 418.18,85.86" fill="#ffd23f" stroke="#ffd23f" stroke-width="17" stroke-linejoin="round" opacity="0.55" filter="url(#sb)"/><polygon points="427.00,67.00 435.82,85.86 456.48,88.42 441.27,102.64 445.22,123.08 427.00,113.00 408.78,123.08 412.73,102.64 397.52,88.42 418.18,85.86" fill="#ffd23f" stroke="#ffd23f" stroke-width="6" stroke-linejoin="round" opacity="0.60" filter="url(#sb2)"/><polygon points="427.00,67.00 435.82,85.86 456.48,88.42 441.27,102.64 445.22,123.08 427.00,113.00 408.78,123.08 412.73,102.64 397.52,88.42 418.18,85.86" fill="url(#sg)" stroke="#b8741a" stroke-width="6" stroke-linejoin="round"/><ellipse cx="418" cy="89" rx="3.2" ry="6.5" transform="rotate(-38 418 89)" fill="#fff" opacity="0.8"/><circle cx="411" cy="99" r="1.6" fill="#fff" opacity="0.8"/></g><path class="tw" style="animation-delay:-0s" transform="translate(389 74) scale(1)" d="M0,-5 L1.2,-1.2 L5,0 L1.2,1.2 L0,5 L-1.2,1.2 L-5,0 L-1.2,-1.2Z" fill="#fff"/><path class="tw" style="animation-delay:-0.45s" transform="translate(467 78) scale(1)" d="M0,-5 L1.2,-1.2 L5,0 L1.2,1.2 L0,5 L-1.2,1.2 L-5,0 L-1.2,-1.2Z" fill="#fff"/></g>
 <text class="cap" x="427" y="164" text-anchor="middle">Rank A</text>
 </svg>
