@@ -23,8 +23,8 @@
   <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
 </defs>
 <text class="title" x="25" y="35">ThomasPixelsOf Github Stats :</text>
-<text class="lbl" x="25" y="72">Total Commits (last year):</text><text class="val" x="245" y="72">209</text>
-<text class="lbl" x="25" y="97">Total Commits (all time):</text><text class="val" x="245" y="97">209</text>
+<text class="lbl" x="25" y="72">Total Commits (last year):</text><text class="val" x="245" y="72">210</text>
+<text class="lbl" x="25" y="97">Total Commits (all time):</text><text class="val" x="245" y="97">210</text>
 <text class="lbl" x="25" y="122">Total PRs:</text><text class="val" x="245" y="122">0</text>
 <text class="lbl" x="25" y="147">Total Issues:</text><text class="val" x="245" y="147">7</text>
 <text class="lbl" x="25" y="172">Contributed to (last year):</text><text class="val" x="245" y="172">2</text>
