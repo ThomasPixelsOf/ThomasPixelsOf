@@ -224,6 +224,7 @@ const sparkle = (x, y, delay, big = 1) =>
 //   "kirby"      : version actuelle, halo rond derrière l'étoile
 //   "glow-shape" : le halo épouse la forme de l'étoile
 //   "sticker"    : autocollant façon Paper Mario Sticker Star (bordure blanche découpée, ombre portée, reflet brillant)
+//   "sticker-foil": autocollant brillant à feuille holographique (reflets pastel, balayage de lumière, reflet bombé)
 const STAR_STYLE = process.env.STAR_STYLE || "kirby";
 const POLY = starPts(SX, SY, 31, 15);
 let star = "";
@@ -258,6 +259,32 @@ if (STAR_STYLE === "sticker") {
     `<clipPath id="sc"><polygon points="${POLY}"/></clipPath>` +
     `<g clip-path="url(#sc)"><rect x="${SX - 44}" y="${SY - 30}" width="88" height="14" fill="#fff" opacity="0.32" transform="rotate(-35 ${SX} ${SY})"/><rect x="${SX - 44}" y="${SY - 10}" width="88" height="5" fill="#fff" opacity="0.2" transform="rotate(-35 ${SX} ${SY})"/></g>` +
     (tier >= 2 ? `<ellipse cx="${SX - 9}" cy="${SY - 9}" rx="2.8" ry="5.5" transform="rotate(-38 ${SX - 9} ${SY - 9})" fill="#fff" opacity="0.85"/>` : "");
+}
+if (STAR_STYLE === "sticker-foil") {
+  // Autocollant brillant façon Sticker Star : feuille holographique aux reflets pastel qui se déplacent, balayage de lumière,
+  // reflet bombé de plastique, bordure blanche découpée un peu inclinée, ombre portée. Plus le rang monte, plus il brille.
+  const foilOp = tier < 3 ? 0 : 0.07 + 0.022 * tier; // la brillance holographique apparaît à partir de B
+  const tint = ["#ff9ad5", "#ffe27a", "#7affc7", "#7ac8ff", "#c59bff"];
+  const glints = tier >= 5 ? [[-24, -22, "#7ac8ff", 1.1], [26, -6, "#ff9ad5", 0.9], [6, 27, "#ffe27a", 1]] : [];
+  const glint = ([dx, dy, col, sc], i) =>
+    `<path class="tw" style="animation-delay:-${(i * 0.5).toFixed(2)}s" transform="translate(${SX + dx} ${SY + dy}) scale(${sc})" d="M0,-6 L1.4,-1.4 L6,0 L1.4,1.4 L0,6 L-1.4,1.4 L-6,0 L-1.4,-1.4Z" fill="#fff" stroke="${col}" stroke-width="1.2"/>`;
+  body =
+    `<defs>` +
+    `<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">${tint.map((c, i) => `<stop offset="${(i / 4).toFixed(2)}" stop-color="${c}"/>`).join("")}<animateTransform attributeName="gradientTransform" type="translate" values="-0.45 -0.45;0.45 0.45;-0.45 -0.45" dur="4.5s" repeatCount="indefinite"/></linearGradient>` +
+    `<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.25" stop-color="#ff9ad5" stop-opacity="0.6"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.95"/><stop offset="0.75" stop-color="#7ac8ff" stop-opacity="0.6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="bd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6ebf4"/></linearGradient>` +
+    `<clipPath id="sc"><polygon points="${POLY}"/></clipPath>` +
+    `</defs>` +
+    `<g transform="rotate(-7 ${SX} ${SY})">` +
+    `<polygon points="${POLY}" transform="translate(2.5 4.5)" fill="#000" stroke="#000" stroke-width="14" stroke-linejoin="round" opacity="0.4" filter="url(#sb2)"/>` +
+    `<polygon points="${POLY}" fill="#cfd4de" stroke="#cfd4de" stroke-width="15.8" stroke-linejoin="round"/>` +
+    `<polygon points="${POLY}" fill="url(#bd)" stroke="url(#bd)" stroke-width="14" stroke-linejoin="round"/>` +
+    `<polygon points="${POLY}" fill="url(#sg)" stroke="${T.edge}" stroke-width="3.2" stroke-linejoin="round"/>` +
+    (foilOp ? `<g clip-path="url(#sc)"><rect x="${SX - 45}" y="${SY - 45}" width="90" height="90" fill="url(#foil)" opacity="${foilOp.toFixed(2)}"/></g>` : "") +
+    (tier >= 2 ? `<g clip-path="url(#sc)"><ellipse cx="${SX - 9}" cy="${SY - 10}" rx="15" ry="8" transform="rotate(-40 ${SX - 9} ${SY - 10})" fill="#fff" opacity="0.42"/><ellipse cx="${SX - 12}" cy="${SY - 13}" rx="3" ry="5.5" transform="rotate(-38 ${SX - 12} ${SY - 13})" fill="#fff" opacity="0.9"/></g>` : "") +
+    (tier >= 4 ? `<g clip-path="url(#sc)"><g transform="rotate(28 ${SX} ${SY})"><rect x="${SX - 15}" y="${SY - 48}" width="30" height="96" fill="url(#sweep)" opacity="0.85"><animateTransform attributeName="transform" type="translate" values="-55 0;55 0;55 0" keyTimes="0;0.5;1" dur="3.4s" repeatCount="indefinite"/></rect></g></g>` : "") +
+    glints.map(glint).join("") +
+    `</g>`;
 }
 star += `<g class="${tier >= 4 ? (tier >= 7 ? "bounce fast" : "bounce") : ""}">${body}</g>`;
 if (tier >= 6) {
