@@ -152,6 +152,18 @@ const flameLayer = (cx, level, ampScale, hole, fill, opacity) => {
   return `<path fill-rule="evenodd" fill="${fill}" opacity="${opacity}" d="${ds[0]}"><animate attributeName="d" dur="1.3s" repeatCount="indefinite" values="${ds[0]};${ds[1]};${ds[2]};${ds[0]}"/></path>`;
 };
 
+// Série à 0 : le feu s'est éteint, il reste de la fumée et quelques étincelles qui s'essoufflent (comme s'il manquait d'oxygène).
+function smokeFx(cx) {
+  const top = CY - R - 2;
+  const puffs = [[-12, 0, 8], [3, 1.1, -6], [-4, 2.2, 10], [12, 3.3, -9], [-1, 4.4, 5]]
+    .map(([dx, delay, drift], i) => `<circle class="sm" style="--dx:${drift}px;animation-delay:-${delay}s" cx="${cx + dx}" cy="${top}" r="${5 + (i % 2) * 2}" fill="#8b949e"/>`)
+    .join("");
+  const sparks = [[-9, 0.4, -4], [8, 1.5, 5], [1, 2.3, -2]]
+    .map(([dx, delay, drift]) => `<circle class="sk" style="--dx:${drift}px;animation-delay:-${delay}s" cx="${cx + dx}" cy="${top + 1}" r="1.5" fill="#ff9f1a"/>`)
+    .join("");
+  return `<g filter="url(#smk)">${puffs}</g>${sparks}`;
+}
+
 // Un anneau avec sa flamme : la couleur et la taille de la flamme dépendent du nombre de jours (même règle pour la série en cours et la plus longue).
 function ring(cx, n, title, dates, id) {
   const rainbow = n > 9; // au-dessus de 9 jours : arc-en-ciel animé
@@ -168,6 +180,7 @@ function ring(cx, n, title, dates, id) {
   }
   return (
     `<defs>${defs}</defs>` +
+    (n === 0 ? smokeFx(cx) : "") +
     (level > 0 ? `<circle cx="${cx}" cy="${CY}" r="${R + 24}" fill="url(#halo${id})"/>` : "") +
     `<g class="${rainbow ? "rb" : ""}"><g filter="url(#soft)">${flames}</g>` +
     `<circle cx="${cx}" cy="${CY}" r="${R}" fill="none" stroke="${rainbow ? "url(#rb)" : color}" stroke-width="5"/></g>` +
@@ -186,12 +199,17 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   .big{font-size:28px;font-weight:700}
   .lbl{font-size:14px}
   .sub{font-size:12px}
+  .sm{transform-box:fill-box;transform-origin:center;animation:sm 3.6s ease-out infinite}
+  @keyframes sm{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:.4}100%{opacity:0;transform:translate(var(--dx),-48px) scale(2.6)}}
+  .sk{animation:sk 2.6s ease-out infinite}
+  @keyframes sk{0%{opacity:0;transform:translate(0,0)}12%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-32px) scale(.3)}}
   .rb{animation:hue 6s linear infinite}
   @keyframes hue{to{filter:hue-rotate(360deg)}}
   @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.m{fill:#8b949e}.s{fill:#c9d1d9}.div{stroke:#30363d}}
 </style>
 <defs>
   <linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3b30"/><stop offset="0.2" stop-color="#ff9f1a"/><stop offset="0.4" stop-color="#f5d90a"/><stop offset="0.6" stop-color="#3fb950"/><stop offset="0.8" stop-color="#2f9bff"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+  <filter id="smk" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
   <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.8"/></filter>
 </defs>
 <line class="div" x1="213" y1="45" x2="213" y2="180"/>
