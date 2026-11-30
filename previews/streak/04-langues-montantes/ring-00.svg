@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="150" viewBox="250 0 140 150" font-family="Segoe UI, Ubuntu, Sans-Serif">
+<style>
+  text{fill:#434d58}
+  .m{fill:#6e7781}
+  .s{fill:#434d58;font-weight:700}
+  .div{stroke:#d0d7de}
+  .big{font-size:28px;font-weight:700}
+  .lbl{font-size:14px}
+  .sub{font-size:12px}
+  .sm{transform-box:fill-box;transform-origin:center;animation:sm 3.6s ease-out infinite}
+  @keyframes sm{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:.26}100%{opacity:0;transform:translate(var(--dx),-48px) scale(2.6)}}
+  .sk{animation:sk 2.6s ease-out infinite}
+  @keyframes sk{0%{opacity:0;transform:translate(0,0)}12%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-32px) scale(.3)}}
+  .rb{animation:hue 6s linear infinite}
+  @keyframes hue{to{filter:hue-rotate(360deg)}}
+  @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.m{fill:#8b949e}.s{fill:#c9d1d9}.div{stroke:#30363d}}
+</style>
+<defs>
+  <linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3b30"/><stop offset="0.2" stop-color="#ff9f1a"/><stop offset="0.4" stop-color="#f5d90a"/><stop offset="0.6" stop-color="#3fb950"/><stop offset="0.8" stop-color="#2f9bff"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+  <filter id="smk" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.8"/></filter>
+</defs>
+<line class="div" x1="213" y1="45" x2="213" y2="180"/>
+<line class="div" x1="427" y1="45" x2="427" y2="180"/>
+
+<text class="big" x="106" y="80" text-anchor="middle">734</text>
+<text class="lbl" x="106" y="104" text-anchor="middle">Total Contributions</text>
+<text class="sub m" x="106" y="123" text-anchor="middle">Aug 11, 2025 - Present</text>
+<text class="sub m" x="106" y="154" text-anchor="middle">This year · <tspan class="s">700</tspan></text>
+<text class="sub m" x="106" y="174" text-anchor="middle">This month · <tspan class="s">89</tspan></text>
+
+<defs><radialGradient id="haloc"><stop offset="0.55" stop-color="#6e7781" stop-opacity="0.28"/><stop offset="1" stop-color="#6e7781" stop-opacity="0"/></radialGradient></defs><g filter="url(#smk)"><circle class="sm" style="--dx:-7px;animation-delay:-0s" cx="294" cy="68.60263169285867" r="5" fill="#8b949e"/><circle class="sm" style="--dx:5px;animation-delay:-1.9s" cx="320" cy="59" r="5" fill="#8b949e"/><circle class="sm" style="--dx:8px;animation-delay:-3.4s" cx="346" cy="68.60263169285867" r="5" fill="#8b949e"/></g><circle class="sk" style="--dx:-3px;animation-delay:-1.1s" cx="306" cy="61.530012009609614" r="1.5" fill="#ff9f1a"/><circle class="sk" style="--dx:4px;animation-delay:-2.4s" cx="335" cy="61.919007564521685" r="1.5" fill="#ff9f1a"/><g class=""><g filter="url(#soft)"></g><circle cx="320" cy="100" r="40" fill="none" stroke="#6e7781" stroke-width="5"/></g><text class="big" x="320" y="110" text-anchor="middle" style="font-size:32px">0</text><text class="lbl" x="320" y="173" text-anchor="middle" style="font-weight:600;fill:#6e7781">Current Streak</text><text class="sub m" x="320" y="192" text-anchor="middle">-</text>
+<defs><radialGradient id="halob"><stop offset="0.55" stop-color="#6e7781" stop-opacity="0.28"/><stop offset="1" stop-color="#6e7781" stop-opacity="0"/></radialGradient></defs><g filter="url(#smk)"><circle class="sm" style="--dx:-7px;animation-delay:-0s" cx="508" cy="68.60263169285867" r="5" fill="#8b949e"/><circle class="sm" style="--dx:5px;animation-delay:-1.9s" cx="534" cy="59" r="5" fill="#8b949e"/><circle class="sm" style="--dx:8px;animation-delay:-3.4s" cx="560" cy="68.60263169285867" r="5" fill="#8b949e"/></g><circle class="sk" style="--dx:-3px;animation-delay:-1.1s" cx="520" cy="61.530012009609614" r="1.5" fill="#ff9f1a"/><circle class="sk" style="--dx:4px;animation-delay:-2.4s" cx="549" cy="61.919007564521685" r="1.5" fill="#ff9f1a"/><g class=""><g filter="url(#soft)"></g><circle cx="534" cy="100" r="40" fill="none" stroke="#6e7781" stroke-width="5"/></g><text class="big" x="534" y="110" text-anchor="middle" style="font-size:32px">0</text><text class="lbl" x="534" y="173" text-anchor="middle" style="font-weight:600;fill:#6e7781">Longest Streak</text><text class="sub m" x="534" y="192" text-anchor="middle">-</text>
+</svg>
