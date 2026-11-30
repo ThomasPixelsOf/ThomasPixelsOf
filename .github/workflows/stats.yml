@@ -42,12 +42,14 @@ jobs:
 
       # Cartes stats et streak : une erreur ici ne bloque pas le reste.
       - name: Generate stats card
+        id: stats_card
         continue-on-error: true
         run: node scripts/stats-card.mjs
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
 
       - name: Generate streak card
+        id: streak_card
         continue-on-error: true
         run: node scripts/streak.mjs
         env:
@@ -72,4 +74,11 @@ jobs:
             echo "Push refusé (tentative $i), nouvel essai"
             sleep 5
           done
+          exit 1
+
+      # Rend l'échec visible (run rouge + mail GitHub) après avoir commité ce qui a fonctionné.
+      - name: Fail if a card could not be generated
+        if: ${{ steps.stats_card.outcome == 'failure' || steps.streak_card.outcome == 'failure' }}
+        run: |
+          echo "::error::Une carte n'a pas pu etre generee (stats: ${{ steps.stats_card.outcome }}, streak: ${{ steps.streak_card.outcome }}). L'ancienne version est conservee."
           exit 1

@@ -17,16 +17,34 @@ const LOGIN = process.env.GH_OWNER || "ThomasPixelsOf";
 const OUTPUT = process.env.STATS_OUT || "assets/stats-card.svg";
 const DEMO = process.env.STATS_DEMO;
 
+async function retry(fn, tries = 3) {
+  let last;
+  for (let i = 1; i <= tries; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      last = e;
+      if (i < tries) await new Promise((r) => setTimeout(r, 2000 * i)); // nouvel essai après 2 s, puis 4 s
+    }
+  }
+  throw last;
+}
+
 async function gql(query, variables) {
-  const res = await fetch("https://api.github.com/graphql", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${TOKEN}`, "User-Agent": "profile-stats-card", "Content-Type": "application/json" },
-    body: JSON.stringify({ query, variables }),
+  return retry(async () => {
+    const res = await fetch("https://api.github.com/graphql", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${TOKEN}`, "User-Agent": "profile-stats-card", "Content-Type": "application/json" },
+      body: JSON.stringify({ query, variables }),
+    });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur graphql`);
+    const json = await res.json();
+    const msg = [...JSON.stringify(json.errors || "")].filter((c) => c >= " ").join("").slice(0, 300);
+    if (!json.data) throw new Error("GraphQL : " + msg);
+    // erreur partielle (ex : un champ interdit pour ce token) : on garde les données reçues et on le signale
+    if (json.errors) console.log("::warning title=stats-card::" + msg);
+    return json.data;
   });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} sur graphql`);
-  const json = await res.json();
-  if (json.errors) throw new Error(`GraphQL : ${JSON.stringify(json.errors).slice(0, 300)}`);
-  return json.data;
 }
 
 async function load() {
@@ -56,12 +74,12 @@ async function load() {
   return {
     commitsYear: u.contributionsCollection.totalCommitContributions,
     commitsAll: allCommits,
-    prs: u.pullRequests.totalCount,
-    issues: u.issues.totalCount,
-    contributed: u.repositoriesContributedTo.totalCount,
+    prs: u.pullRequests?.totalCount ?? null,
+    issues: u.issues?.totalCount ?? null,
+    contributed: u.repositoriesContributedTo?.totalCount ?? null,
     reviews: u.contributionsCollection.totalPullRequestReviewContributions,
-    stars: u.repositories.nodes.reduce((a, r) => a + r.stargazerCount, 0),
-    followers: u.followers.totalCount,
+    stars: (u.repositories?.nodes || []).reduce((a, r) => a + (r?.stargazerCount ?? 0), 0),
+    followers: u.followers?.totalCount ?? null,
   };
 }
 
@@ -73,8 +91,8 @@ const d = DEMO !== undefined
 const expCdf = (x) => 1 - 2 ** -x;
 const logCdf = (x) => x / (1 + x);
 const score =
-  (2 * expCdf(d.commitsYear / 250) + 3 * expCdf(d.prs / 50) + 1 * expCdf(d.issues / 25) +
-    1 * expCdf(d.reviews / 2) + 4 * logCdf(d.stars / 50) + 1 * logCdf(d.followers / 10)) / 12;
+  (2 * expCdf(d.commitsYear / 250) + 3 * expCdf((d.prs ?? 0) / 50) + 1 * expCdf((d.issues ?? 0) / 25) +
+    1 * expCdf(d.reviews / 2) + 4 * logCdf(d.stars / 50) + 1 * logCdf((d.followers ?? 0) / 10)) / 12;
 const percentile = (1 - score) * 100;
 const LEVELS = ["S", "A+", "A", "A-", "B+", "B", "B-", "C+", "C"];
 const THRESHOLDS = [1, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100];
@@ -163,7 +181,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
 </defs>
 <text class="title" x="25" y="35">${esc(LOGIN)} Github Stats :</text>
-${rows.map(([l, v], i) => `<text class="lbl" x="25" y="${72 + i * 25}">${esc(l)}</text><text class="val" x="245" y="${72 + i * 25}">${v}</text>`).join("\n")}
+${rows.map(([l, v], i) => `<text class="lbl" x="25" y="${72 + i * 25}">${esc(l)}</text><text class="val" x="245" y="${72 + i * 25}">${v ?? "n/a"}</text>`).join("\n")}
 ${star}
 <text class="cap" x="410" y="160" text-anchor="middle">Rank ${rank}</text>
 </svg>

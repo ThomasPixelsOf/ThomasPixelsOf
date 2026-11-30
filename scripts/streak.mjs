@@ -34,6 +34,19 @@ const range = (a, b) => (a === b ? fmt(a) : `${fmt(a)} - ${fmt(b)}`);
 
 // Source des données : le calendrier PUBLIC du profil (github.com/users/<login>/contributions), celui que tout le monde voit.
 // Il inclut les contributions privées (si l'option du profil est activée), contrairement à l'API avec un token limité.
+async function retry(fn, tries = 3) {
+  let last;
+  for (let i = 1; i <= tries; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      last = e;
+      if (i < tries) await new Promise((r) => setTimeout(r, 2000 * i)); // nouvel essai après 2 s, puis 4 s
+    }
+  }
+  throw last;
+}
+
 async function created() {
   const headers = { "User-Agent": "profile-streak", ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}) };
   const res = await fetch(`https://api.github.com/users/${LOGIN}`, { headers });
@@ -61,12 +74,12 @@ async function yearDays(year) {
 }
 
 async function loadDays() {
-  const start = await created();
+  const start = await retry(created);
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const byDate = new Map();
   for (let y = start.getUTCFullYear(); y <= now.getUTCFullYear(); y++) {
-    for (const d of await yearDays(y)) byDate.set(d.date, d.count);
+    for (const d of await retry(() => yearDays(y))) byDate.set(d.date, d.count);
   }
   const days = [...byDate]
     .map(([date, count]) => ({ date, count }))
