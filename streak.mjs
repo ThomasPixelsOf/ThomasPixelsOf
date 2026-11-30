@@ -95,13 +95,23 @@ function streaks(days) {
   return { cur, best };
 }
 
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 let data;
 if (DEMO !== undefined) {
   const n = Number(DEMO);
-  data = { total: 734, since: "2025-08-11", cur: { len: n, start: "2026-11-02", end: "2026-11-30" }, best: { len: 12, start: "2026-09-04", end: "2026-09-15" } };
+  const bestLen = process.env.STREAK_DEMO_BEST !== undefined ? Number(process.env.STREAK_DEMO_BEST) : 12;
+  data = {
+    total: 734, since: "2025-08-11", year: 700, month: 89, monthName: "November",
+    cur: { len: n, start: "2026-11-02", end: "2026-11-30" },
+    best: { len: bestLen, start: "2026-09-04", end: "2026-09-15" },
+  };
 } else {
   const { days, total, since } = await loadDays();
-  data = { total, since, ...streaks(days) };
+  const now = new Date();
+  const ym = now.toISOString().slice(0, 7);
+  const y = now.toISOString().slice(0, 4);
+  const sum = (prefix) => days.filter((d) => d.date.startsWith(prefix)).reduce((a, d) => a + d.count, 0);
+  data = { total, since, year: sum(y), month: sum(ym), monthName: MONTH_NAMES[now.getUTCMonth()], ...streaks(days) };
 }
 
 // ---- Rendu ----
@@ -111,41 +121,53 @@ const mix = (hex, t) => {
   return `#${m(r)}${m(g)}${m(b)}`;
 };
 
-const n = data.cur.len;
-const rainbow = n > 9; // au-dessus de 9 jours : arc-en-ciel animé
-const color = n === 0 ? NONE : rainbow ? "#c084fc" : STEPS[Math.min(n, 9) - 1];
-const level = Math.min(n, 10);
+const W = 640, H = 215, CY = 100, R = 40;
 
-const W = 495, H = 195, CX = W / 2, CY = 92, R = 40;
-let flames = "";
-if (level > 0) {
-  const count = 3 + 2 * level; // plus la série est longue, plus il y a de flammes (5 à 21)
-  const scale = 0.55 + 0.07 * level; // et plus elles sont hautes
-  const inner = mix(color, 0.55);
-  const SPAN = 125; // les flammes couvrent le haut du cercle, de -125 à +125 degrés
-  for (let k = 0; k < count; k++) {
-    const a = count === 1 ? 0 : -SPAN + (2 * SPAN * k) / (count - 1);
-    const noise = 0.75 + 0.25 * Math.abs(Math.sin(k * 2.3 + 1.1)); // hauteurs variées, stables d'un run à l'autre
-    const top = 1 - Math.abs(a) / 170; // plus hautes en haut du cercle, plus basses sur les côtés
-    const h = 34 * scale * noise * (0.5 + 0.5 * top), w = h * 0.5;
-    const path = (hh, ww) =>
-      `M0,0 C${-ww},${-hh * 0.35} ${-ww * 0.6},${-hh * 0.72} 0,${-hh} C${ww * 0.6},${-hh * 0.72} ${ww},${-hh * 0.35} 0,0Z`;
-    const delay = ((k * 0.37) % 1.1).toFixed(2);
-    const hue = Math.round((360 * k) / count);
-    const fc = rainbow ? `hsl(${hue} 95% 55%)` : color;
-    const fi = rainbow ? `hsl(${hue} 100% 78%)` : inner;
-    flames +=
-      `<g transform="translate(${CX} ${CY}) rotate(${a})"><g transform="translate(0 ${-(R + 1)})">` +
-      `<path class="f" style="animation-delay:-${delay}s" d="${path(h, w)}" fill="${fc}"/>` +
-      `<path class="f" style="animation-delay:-${delay}s" d="${path(h * 0.55, w * 0.55)}" fill="${fi}"/>` +
-      `</g></g>`;
+// Un anneau avec ses flammes : la couleur et les flammes dépendent du nombre de jours (même règle pour la série en cours et la plus longue).
+function ring(cx, n, title, dates, id) {
+  const rainbow = n > 9; // au-dessus de 9 jours : arc-en-ciel animé
+  const color = n === 0 ? NONE : rainbow ? "#c084fc" : STEPS[Math.min(n, 9) - 1];
+  const level = Math.min(n, 10);
+  let flames = "";
+  if (level > 0) {
+    const count = 3 + 2 * level; // plus la série est longue, plus il y a de flammes (5 à 23)
+    const scale = 0.55 + 0.07 * level; // et plus elles sont hautes
+    const inner = mix(color, 0.55);
+    const SPAN = 125; // les flammes couvrent le haut du cercle, de -125 à +125 degrés
+    for (let k = 0; k < count; k++) {
+      const a = count === 1 ? 0 : -SPAN + (2 * SPAN * k) / (count - 1);
+      const noise = 0.75 + 0.25 * Math.abs(Math.sin(k * 2.3 + 1.1)); // hauteurs variées, stables d'un run à l'autre
+      const top = 1 - Math.abs(a) / 170; // plus hautes en haut du cercle, plus basses sur les côtés
+      const h = 34 * scale * noise * (0.5 + 0.5 * top), w = h * 0.5;
+      const path = (hh, ww) =>
+        `M0,0 C${-ww},${-hh * 0.35} ${-ww * 0.6},${-hh * 0.72} 0,${-hh} C${ww * 0.6},${-hh * 0.72} ${ww},${-hh * 0.35} 0,0Z`;
+      const delay = ((k * 0.37) % 1.1).toFixed(2);
+      const hue = Math.round((360 * k) / count);
+      const fc = rainbow ? `hsl(${hue} 95% 55%)` : color;
+      const fi = rainbow ? `hsl(${hue} 100% 78%)` : inner;
+      flames +=
+        `<g transform="translate(${cx} ${CY}) rotate(${a})"><g transform="translate(0 ${-(R + 1)})">` +
+        `<path class="f" style="animation-delay:-${delay}s" d="${path(h, w)}" fill="${fc}"/>` +
+        `<path class="f" style="animation-delay:-${delay}s" d="${path(h * 0.55, w * 0.55)}" fill="${fi}"/>` +
+        `</g></g>`;
+    }
   }
+  return (
+    `<defs><radialGradient id="halo${id}"><stop offset="0.55" stop-color="${color}" stop-opacity="0.28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>` +
+    (level > 0 ? `<circle cx="${cx}" cy="${CY}" r="${R + 24}" fill="url(#halo${id})"/>` : "") +
+    `<g class="${rainbow ? "rb" : ""}"><g filter="url(#soft)">${flames}</g>` +
+    `<circle cx="${cx}" cy="${CY}" r="${R}" fill="none" stroke="${rainbow ? "url(#rb)" : color}" stroke-width="5"/></g>` +
+    `<text class="big" x="${cx}" y="${CY + 10}" text-anchor="middle" style="font-size:32px">${n}</text>` +
+    `<text class="lbl" x="${cx}" y="173" text-anchor="middle" style="font-weight:600;fill:${rainbow ? "url(#rb)" : color}">${title}</text>` +
+    `<text class="sub m" x="${cx}" y="192" text-anchor="middle">${n ? range(dates.start, dates.end) : "-"}</text>`
+  );
 }
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Ubuntu, Sans-Serif">
 <style>
   text{fill:#434d58}
   .m{fill:#6e7781}
+  .s{fill:#434d58;font-weight:700}
   .div{stroke:#d0d7de}
   .big{font-size:28px;font-weight:700}
   .lbl{font-size:14px}
@@ -154,32 +176,25 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   @keyframes fl{from{transform:scale(1.06,.8)}to{transform:scale(.9,1.1)}}
   .rb{animation:hue 6s linear infinite}
   @keyframes hue{to{filter:hue-rotate(360deg)}}
-  @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.m{fill:#8b949e}.div{stroke:#30363d}}
+  @media (prefers-color-scheme: dark){text{fill:#c9d1d9}.m{fill:#8b949e}.s{fill:#c9d1d9}.div{stroke:#30363d}}
 </style>
 <defs>
   <linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3b30"/><stop offset="0.2" stop-color="#ff9f1a"/><stop offset="0.4" stop-color="#f5d90a"/><stop offset="0.6" stop-color="#3fb950"/><stop offset="0.8" stop-color="#2f9bff"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
-  <radialGradient id="halo"><stop offset="0.55" stop-color="${color}" stop-opacity="0.28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
   <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.8"/></filter>
 </defs>
-<line class="div" x1="165" y1="48" x2="165" y2="148"/>
-<line class="div" x1="330" y1="48" x2="330" y2="148"/>
+<line class="div" x1="213" y1="45" x2="213" y2="180"/>
+<line class="div" x1="427" y1="45" x2="427" y2="180"/>
 
-<text class="big" x="82" y="97" text-anchor="middle">${data.total}</text>
-<text class="lbl" x="82" y="124" text-anchor="middle">Total Contributions</text>
-<text class="sub m" x="82" y="147" text-anchor="middle">${fmt(data.since, true)} - Present</text>
+<text class="big" x="106" y="80" text-anchor="middle">${data.total}</text>
+<text class="lbl" x="106" y="104" text-anchor="middle">Total Contributions</text>
+<text class="sub m" x="106" y="123" text-anchor="middle">${fmt(data.since, true)} - Present</text>
+<text class="sub m" x="106" y="154" text-anchor="middle">This year · <tspan class="s">${data.year}</tspan></text>
+<text class="sub m" x="106" y="174" text-anchor="middle">${data.monthName} · <tspan class="s">${data.month}</tspan></text>
 
-${level > 0 ? `<circle cx="${CX}" cy="${CY}" r="${R + 24}" fill="url(#halo)"/>` : ""}
-<g class="${rainbow ? "rb" : ""}"><g filter="url(#soft)">${flames}</g>
-<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${rainbow ? "url(#rb)" : color}" stroke-width="5"/></g>
-<text class="big" x="${CX}" y="${CY + 10}" text-anchor="middle" style="font-size:32px">${n}</text>
-<text class="lbl" x="${CX}" y="164" text-anchor="middle" style="font-weight:600;fill:${rainbow ? "url(#rb)" : color}">Current Streak</text>
-<text class="sub m" x="${CX}" y="183" text-anchor="middle">${n ? range(data.cur.start, data.cur.end) : "-"}</text>
-
-<text class="big" x="412" y="97" text-anchor="middle">${data.best.len}</text>
-<text class="lbl" x="412" y="124" text-anchor="middle">Longest Streak</text>
-<text class="sub m" x="412" y="147" text-anchor="middle">${data.best.len ? range(data.best.start, data.best.end) : "-"}</text>
+${ring(320, data.cur.len, "Current Streak", data.cur, "c")}
+${ring(534, data.best.len, "Longest Streak", data.best, "b")}
 </svg>
 `;
 
 writeFileSync(OUTPUT, svg);
-console.log(`OK : série en cours ${n} j, plus longue ${data.best.len} j, total ${data.total} -> ${OUTPUT}`);
+console.log(`OK : série en cours ${data.cur.len} j, plus longue ${data.best.len} j, total ${data.total} (année ${data.year}, mois ${data.month}) -> ${OUTPUT}`);

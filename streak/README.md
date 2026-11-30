@@ -1,6 +1,6 @@
 # Paliers de la carte Current Streak
 
-Aperçu de la carte pour chaque durée de série. Les chiffres (contributions, plus longue série) sont des **valeurs d'exemple**, seules la couleur de l'anneau et les flammes comptent ici. La vraie carte est `streak.svg` à la racine.
+Aperçu de la carte pour chaque durée de série (la série en cours et la plus longue série suivent la même règle ; ici les deux ont la même durée). Les chiffres (contributions, plus longue série) sont des **valeurs d'exemple**, seules la couleur de l'anneau et les flammes comptent ici. La vraie carte est `streak.svg` à la racine.
 
 | Jours | Aperçu |
 |---|---|
