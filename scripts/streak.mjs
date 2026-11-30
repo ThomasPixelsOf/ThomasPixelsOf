@@ -165,7 +165,7 @@ function flameD(cx, level, ampScale, hole, f, phase) {
   const amp = Math.min(50, 14 + 4 * level) * ampScale; // hauteur maximale (50 : limite de la carte)
   const w = (2 * Math.PI * f) / FLAME_FRAMES;
   const sway = 0.2 * Math.sin(w + phase) + 0.08 * Math.sin(2 * w + 2 * phase); // balancement de la pointe (radians)
-  const flick = 0.86 + 0.14 * Math.sin(2 * w + phase + 0.5); // la hauteur de la pointe vacille
+  const flick = 0.93 + 0.07 * Math.sin(w + phase + 0.5); // la hauteur de la pointe vacille très légèrement
   const pts = [];
   for (let i = 0; i < FLAME_PTS; i++) {
     const th = (2 * Math.PI * i) / FLAME_PTS - Math.PI / 2;
@@ -173,7 +173,7 @@ function flameD(cx, level, ampScale, hole, f, phase) {
     delta = Math.atan2(Math.sin(delta), Math.cos(delta));
     const d = Math.abs(delta);
     const body = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.cos(delta), 1.4); // enveloppe tout le cercle, plus épaisse en haut
-    const ripple = 1 + 0.22 * Math.sin(5 * d + w + phase); // ondulations qui remontent vers la pointe
+    const ripple = 1 + 0.13 * Math.sin(4 * d + w + phase) + 0.08 * Math.sin(7 * d - 2 * w + 2 * phase); // ondulations qui se croisent, comme les remous d'un feu
     const tip = Math.pow(Math.max(0, 1 - d / 0.9), 2.2); // UNE seule grande pointe
     const r = R + 3 + amp * 0.32 * body * ripple + amp * 0.68 * tip * flick;
     pts.push([cx + r * Math.cos(th), CY + r * Math.sin(th)]);
@@ -184,8 +184,8 @@ function flameD(cx, level, ampScale, hole, f, phase) {
 const flameLayer = (cx, level, ampScale, hole, fill, opacity, seed) => {
   const phase = seed * 0.37; // chaque couche est décalée dans le temps
   const ds = Array.from({ length: FLAME_FRAMES }, (_, f) => flameD(cx, level, ampScale, hole, f, phase));
-  const dur = (1.7 - 0.05 * level).toFixed(2); // plus la série est longue, plus ça bouge vite
-  return `<path fill-rule="evenodd" fill="${fill}" opacity="${opacity}" d="${ds[0]}"><animate attributeName="d" dur="${dur}s" repeatCount="indefinite" values="${[...ds, ds[0]].join(";")}"/><animate attributeName="opacity" values="${opacity};${(opacity * 0.82).toFixed(2)};${opacity};${(opacity * 0.9).toFixed(2)};${opacity}" dur="0.8s" repeatCount="indefinite"/></path>`;
+  const dur = ((4.4 - 0.1 * level) * (1 + (seed % 7) * 0.06)).toFixed(2); // lent, et désynchronisé d'une couche à l'autre
+  return `<path fill-rule="evenodd" fill="${fill}" opacity="${opacity}" d="${ds[0]}"><animate attributeName="d" dur="${dur}s" repeatCount="indefinite" values="${[...ds, ds[0]].join(";")}"/><animate attributeName="opacity" values="${opacity};${(opacity * 0.9).toFixed(2)};${opacity};${(opacity * 0.95).toFixed(2)};${opacity}" dur="${(2.3 * (1 + (seed % 5) * 0.09)).toFixed(2)}s" repeatCount="indefinite"/></path>`;
 };
 
 // Série à 0 : le feu est éteint. 3 filets de fumée bien répartis sur le haut du cercle et 2 étincelles qui s'essoufflent.
@@ -255,8 +255,8 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   @keyframes sm{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:.26}100%{opacity:0;transform:translate(var(--dx),-48px) scale(2.6)}}
   .sk{transform-box:fill-box;transform-origin:center;animation:sk 2.6s ease-out infinite}
   @keyframes sk{0%{opacity:0;transform:translate(0,0)}12%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-32px) scale(.3)}}
-  .fire{animation:fire 1.05s ease-in-out infinite}
-  @keyframes fire{0%,100%{transform:scale(1,1) skewX(0deg)}20%{transform:scale(1.02,1.07) skewX(-2deg)}45%{transform:scale(.98,.94) skewX(1.5deg)}70%{transform:scale(1.02,1.06) skewX(2.5deg)}85%{transform:scale(1,.97) skewX(-1deg)}}
+  .fire{animation:fire 3.7s ease-in-out infinite}
+  @keyframes fire{0%,100%{transform:skewX(0deg)}30%{transform:skewX(-1.2deg)}65%{transform:skewX(1.6deg)}}
   .em{transform-box:fill-box;transform-origin:center;animation:em 2s ease-out infinite}
   @keyframes em{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),-30px) scale(.3)}}
   .rb{animation:hue 6s linear infinite}

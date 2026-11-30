@@ -11,8 +11,8 @@
   @keyframes sm{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:.26}100%{opacity:0;transform:translate(var(--dx),-48px) scale(2.6)}}
   .sk{transform-box:fill-box;transform-origin:center;animation:sk 2.6s ease-out infinite}
   @keyframes sk{0%{opacity:0;transform:translate(0,0)}12%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-32px) scale(.3)}}
-  .fire{animation:fire 1.05s ease-in-out infinite}
-  @keyframes fire{0%,100%{transform:scale(1,1) skewX(0deg)}20%{transform:scale(1.02,1.07) skewX(-2deg)}45%{transform:scale(.98,.94) skewX(1.5deg)}70%{transform:scale(1.02,1.06) skewX(2.5deg)}85%{transform:scale(1,.97) skewX(-1deg)}}
+  .fire{animation:fire 3.7s ease-in-out infinite}
+  @keyframes fire{0%,100%{transform:skewX(0deg)}30%{transform:skewX(-1.2deg)}65%{transform:skewX(1.6deg)}}
   .em{transform-box:fill-box;transform-origin:center;animation:em 2s ease-out infinite}
   @keyframes em{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),-30px) scale(.3)}}
   .rb{animation:hue 6s linear infinite}

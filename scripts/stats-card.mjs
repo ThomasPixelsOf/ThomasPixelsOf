@@ -89,7 +89,61 @@ const d = DEMO !== undefined
   ? { commitsMonth: 41, commitsYear: 323, commitsAll: 480, prs: 0, issues: 7, contributed: 5, reviews: 0, stars: 1, followers: 2 }
   : await load();
 
-// Rang : même formule que github-readme-stats (les étoiles et followers comptent dans le rang, même non affichés).
+// ---- Rang PERSONNEL : tes 30 derniers jours comparés à TON propre rythme, pas à un barème fixe.
+// On découpe tout ton historique en fenêtres de 30 jours et on mesure, pour chacune, les statistiques de la carte
+// (commits, PRs, issues, repos contribués). Les fenêtres SANS aucune activité (tes pauses) sont ignorées dans la comparaison,
+// pour qu'elles ne te pénalisent pas. S = ton meilleur rythme jusqu'ici, C = tu es très en dessous de ton habitude.
+const WINDOW_DAYS = 30;
+const MAX_WINDOWS = 36; // 3 ans d'historique au maximum
+const MIN_ACTIVE = 3; // en dessous de 3 fenêtres actives, la comparaison n'a pas de sens : rang provisoire
+const WEIGHTS = { commits: 2, prs: 3, issues: 1, repos: 1 }; // poids relatifs de la formule standard
+const PERSONAL_LEVELS = [[0.9, "S"], [0.8, "A+"], [0.7, "A"], [0.6, "A-"], [0.5, "B+"], [0.4, "B"], [0.3, "B-"], [0.2, "C+"]];
+async function personalRank() {
+  const DAY = 24 * 3600 * 1000;
+  const first = await gql(`query($l:String!){user(login:$l){createdAt}}`, { l: LOGIN });
+  const created = new Date(first.user.createdAt).getTime();
+  const now = Date.now();
+  const wins = [];
+  for (let k = 0; k < MAX_WINDOWS; k++) {
+    const to = now - k * WINDOW_DAYS * DAY;
+    if (to <= created) break;
+    const from = Math.max(created, to - WINDOW_DAYS * DAY);
+    if (k > 0 && to - from < 20 * DAY) break; // la plus ancienne fenêtre, trop courte, est ignorée
+    const r = await gql(
+      `query($l:String!,$from:DateTime!,$to:DateTime!){user(login:$l){contributionsCollection(from:$from,to:$to){
+        totalCommitContributions totalPullRequestContributions totalIssueContributions
+        commitContributionsByRepository(maxRepositories:100){repository{nameWithOwner}}}}}`,
+      { l: LOGIN, from: new Date(from).toISOString(), to: new Date(to).toISOString() }
+    );
+    const c = r.user.contributionsCollection;
+    wins.push({ commits: c.totalCommitContributions, prs: c.totalPullRequestContributions, issues: c.totalIssueContributions, repos: c.commitContributionsByRepository.length });
+  }
+  const isActive = (w) => w.commits + w.prs + w.issues > 0;
+  const cur = wins[0];
+  const active = wins.filter(isActive);
+  let score = 0, provisional = false;
+  if (cur && isActive(cur)) {
+    if (active.length < MIN_ACTIVE) {
+      provisional = true;
+      score = 0.5;
+    } else {
+      let num = 0, den = 0;
+      for (const [m, weight] of Object.entries(WEIGHTS)) {
+        const vals = active.map((w) => w[m]);
+        if (Math.max(...vals) === 0) continue; // aucune activité de ce type dans tout l'historique : ignoré
+        const below = vals.filter((v) => v < cur[m]).length;
+        const equal = vals.filter((v) => v === cur[m]).length;
+        num += weight * ((below + 0.5 * (equal - 1)) / (vals.length - 1)); // 0 = ton plus bas rythme, 1 = ton meilleur
+        den += weight;
+      }
+      score = den ? num / den : 0;
+    }
+  }
+  const rank = (PERSONAL_LEVELS.find(([t]) => score >= t) || [0, "C"])[1];
+  return { rank, score, provisional, windows: wins.length, active: active.length, cur };
+}
+
+// Rang de repli : même formule que github-readme-stats (les étoiles et followers comptent dans le rang, même non affichés).
 const expCdf = (x) => 1 - 2 ** -x;
 const logCdf = (x) => x / (1 + x);
 const score =
@@ -98,7 +152,18 @@ const score =
 const percentile = (1 - score) * 100;
 const LEVELS = ["S", "A+", "A", "A-", "B+", "B", "B-", "C+", "C"];
 const THRESHOLDS = [1, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100];
-const computedRank = LEVELS[THRESHOLDS.findIndex((t) => percentile <= t)] || "C";
+const standardRank = LEVELS[THRESHOLDS.findIndex((t) => percentile <= t)] || "C";
+const personal = DEMO === undefined
+  ? await personalRank().catch((e) => {
+      console.log("::warning title=stats-card::rang personnel indisponible, formule standard utilisée : " + [...String(e.message)].filter((c) => c >= " ").join("").slice(0, 200));
+      return null;
+    })
+  : null;
+const computedRank = personal ? personal.rank : standardRank;
+const rankNote = personal
+  ? `personal rank ${personal.rank}: score ${personal.score.toFixed(2)}, ${personal.active} active 30-day windows of ${personal.windows}${personal.provisional ? ", provisional (not enough history)" : ""}`
+  : "standard formula";
+console.log("Rang : " + rankNote);
 const rank = DEMO !== undefined && LEVELS.includes(DEMO) ? DEMO : computedRank; // STATS_DEMO=S : aperçu d'un rang
 
 const W = 495, H = 195;
@@ -160,6 +225,7 @@ if (tier >= 6) {
 }
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Ubuntu, Sans-Serif">
+<!-- ${rankNote} -->
 <style>
   text{fill:#434d58}
   .title{font-size:18px;font-weight:600;fill:#8250df}
