@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195" font-family="Segoe UI, Ubuntu, Sans-Serif">
-<!-- personal rank A: score 0.75, 8 active 30-day windows of 16 | diagnostic: commits visible month/year/all = 7/381/381; hidden private contributions month/year/all = 15/406/406 (commit totals marked ~ include them: the token cannot itemize private contributions); public commits outside own repos (orgs, others) month/year/all = 0/131/131 [SEARCH FAILED, totals are incomplete] -->
+<!-- personal rank A: score 0.75, 8 active 30-day windows of 16 | diagnostic: commits visible month/year/all = 7/381/381; hidden private contributions month/year/all = 15/406/406 (commit totals marked ~ include them: the token cannot itemize private contributions); public commits outside own repos (orgs, others) month/year/all = 0/131/131 -->
 <style>
   text{fill:#434d58}
   .title{font-size:18px;font-weight:600;fill:#8250df}
