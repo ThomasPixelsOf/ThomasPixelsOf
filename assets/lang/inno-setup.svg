@@ -5,5 +5,5 @@
   @media (prefers-color-scheme: dark){text{fill:#c9d1d9} .title{fill:#a371f7}}
 </style>
 <circle cx="5" cy="13" r="5" fill="#264b99"/>
-<text x="16" y="17" font-size="12">Inno Setup 0.2%</text>
+<text x="16" y="17" font-size="12">Inno Setup 0.1%</text>
 </svg>
